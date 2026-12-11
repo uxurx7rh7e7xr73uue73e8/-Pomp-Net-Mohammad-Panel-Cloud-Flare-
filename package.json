@@ -14,7 +14,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260603.1",
     "@types/node": "^25.9.1",
-    "esbuild": "^0.28.0",
+    "esbuild": "0.28.2",
     "glob": "^13.0.6",
     "html-minifier": "^4.0.0",
     "terser": "^5.48.0",

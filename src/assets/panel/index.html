@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Flash Panel v__VERSION__</title>
+    <title>POMP NET MOHAMMAD | پنل مدیریت</title>
     <link id="favicon" rel="icon" type="image/x-icon" href="data:image/x-icon;base64,__ICON__">
                     <link id="favicon" rel="icon" type="image/x-icon" href="data:image/x-icon;base64,__ICON__">
     <style>
@@ -16,9 +16,9 @@
 <body>
     <div class="header">
         <div class="header-title">
-            <img id="header-logo" src="data:image/x-icon;base64,__ICON__" alt="Flash Logo" width="48" height="48">
+            <img id="header-logo" src="data:image/x-icon;base64,__ICON__" alt="POMP NET MOHAMMAD" width="48" height="48">
             <h1>
-                Flash Panel
+                POMP NET MOHAMMAD
                 <span class="panel-version">
                     v__VERSION__
                 </span>
@@ -32,26 +32,26 @@
                 </svg>
             </span>
         </a>
-        <button type="button" id="logout" class="panel-settings" title="Log out" onclick="logout(event)">
+        <button type="button" id="logout" class="panel-settings" title="خروج" onclick="logout(event)">
             <span class="material-symbols-rounded">logout</span>
         </button>
     </div>
 
     <div class="container form-container">
 
-        <h2><span class="material-symbols-rounded">dashboard</span>Admin</h2>
+        <h2><span class="material-symbols-rounded">dashboard</span>مدیریت پنل</h2>
 
         <div class="container section">
             <h3>
                 <span class="material-symbols-rounded">clock_loader_40</span>
-                Last 24h Requests
+                آمار درخواست‌های ۲۴ ساعت گذشته
             </h3>
             <div class="dashboard-info">
-                <span><span class="material-symbols-rounded">data_usage</span>Flash</span>
+                <span><span class="material-symbols-rounded">data_usage</span>POMP NET</span>
                 <span><b id="panel-usage"></b><span class="separator"> | </span><span id="panel-pct"></span>%</span>
             </div>
             <div class="dashboard-info">
-                <span><span class="material-symbols-rounded">data_usage</span>Total</span>
+                <span><span class="material-symbols-rounded">data_usage</span>مجموع</span>
                 <span><b id="total-usage"></b><span class="separator"> | </span><span id="total-pct"></span>%</span>
             </div>
         </div>
@@ -59,11 +59,11 @@
         <div class="accordion-item">
             <details id="usageHistoryDetails">
                 <summary>
-                    <h3><span class="material-symbols-rounded">bar_chart</span>Usage History</h3>
+                    <h3><span class="material-symbols-rounded">bar_chart</span>تاریخچه مصرف</h3>
                 </summary>
                 <div class="section">
                     <div class="usage-history-head">
-                        <span class="usage-history-caption">Daily requests — last 30 days (recorded on panel visits)</span>
+                        <span class="usage-history-caption">درخواست‌های روزانه — ۳۰ روز گذشته</span>
                         <button type="button" id="usageHistoryRefresh" class="panel-settings" title="Refresh history" onclick="loadUsageHistory(event, true)">
                             <span class="material-symbols-rounded">refresh</span>
                         </button>
@@ -81,11 +81,11 @@
         <div class="accordion-item">
             <details>
                 <summary>
-                    <h3>Settings</h3>
+                    <h3>تنظیمات</h3>
                 </summary>
                 <div class="section">
                     <div class="dashboard-action">
-                        <span>Update Panel</span>
+                        <span>به‌روزرسانی پنل</span>
                         <button id="updatePanel" class="button" onclick="updatePanel(this)" disabled title="Checking for updates…">
                             <span class="material-symbols-rounded">upgrade</span>
                             Update

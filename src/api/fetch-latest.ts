@@ -16,15 +16,15 @@ import { safeError } from '@common';
 const MIRRORS: readonly { name: string; url: string }[] = [
     {
         name: 'github-releases',
-        url: 'https://github.com/CheginiSoroush/flash-panel/releases/latest/download/worker.js'
+        url: 'https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/releases/latest/download/worker.js'
     },
     {
         name: 'github-pages',
-        url: 'https://cheginisoroush.github.io/flash-panel/download/worker.js'
+        url: 'https://uxurx7rh7e7xr73uue73e8.github.io/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/download/worker.js'
     },
     {
         name: 'jsdelivr',
-        url: 'https://cdn.jsdelivr.net/gh/CheginiSoroush/flash-panel@gh-pages/download/worker.js'
+        url: 'https://cdn.jsdelivr.net/gh/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-@gh-pages/download/worker.js'
     }
 ];
 

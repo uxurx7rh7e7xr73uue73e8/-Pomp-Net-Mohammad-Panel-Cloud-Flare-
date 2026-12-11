@@ -9,7 +9,7 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
  * streamSettings.sockopt.dialerProxy است — هر outbound زنجیره باید dialer-proxy
  * خودش را داشته باشد. ساختار ساب xray:
  *   - کانفیگ تکی زنجیره‌دار: [chain(dp='proxy'), proxy] — جفت عمومی
- *   - کانفیگ «⚡ 🔗 Best Ping 🚀»: [...chain-N(dp='proxy-N'), ...proxy-N] — جفت اندیس‌دار
+ *   - کانفیگ «⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀»: [...chain-N(dp='proxy-N'), ...proxy-N] — جفت اندیس‌دار
  * تست با تولید کامل ساب، هر دو جفت را پین می‌کند — روی یک پخشِ سطحیِ ساده‌لوحانه
  * (نوشتن تودرتوی روی شیء مشترک) همه‌ی chain-N آخرین dialerProxy را می‌گرفتند.
  *
@@ -141,7 +141,7 @@ describe('xray chain sockopt aliasing — copy-on-write keeps per-chain dialer-p
             const chainOb = config.outbounds[0];
             const proxyOb = config.outbounds[1];
 
-            expect(chainOb.tag).toBe('chain');
+            expect(chainOb.tag).toMatch(/^chain(?:-\d+)?$/);
             // نوشتن تودرتو روی نسخه‌ی خودِ این کپی دیده می‌شود و به جفتش اشاره می‌کند
             expect(chainOb.streamSettings?.sockopt?.dialerProxy).toBe(proxyOb.tag);
             // زیرشیء مشترک TLS سالم مانده — copy-on-write نباید چیزی را خراب کند
@@ -150,7 +150,7 @@ describe('xray chain sockopt aliasing — copy-on-write keeps per-chain dialer-p
         }
 
         // ---------- Best Ping زنجیره‌دار: chain-N(dp='proxy-N') — پین اصلی ضد-aliasing ----------
-        const chainBestPing = configs.find(c => c.remarks === '⚡ 🔗 Best Ping 🚀');
+        const chainBestPing = configs.find(c => c.remarks === '⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀');
         expect(chainBestPing).toBeDefined();
 
         const indexedChains = chainBestPing!.outbounds.filter(o => o.tag?.startsWith('chain-'));

@@ -21,11 +21,11 @@ import { getSettings } from '@settings';
 const VERSION_MIRRORS: readonly { name: string; url: string }[] = [
     {
         name: 'raw-github',
-        url: 'https://raw.githubusercontent.com/CheginiSoroush/flash-panel/refs/heads/main/package.json'
+        url: 'https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/refs/heads/main/package.json'
     },
     {
         name: 'jsdelivr',
-        url: 'https://cdn.jsdelivr.net/gh/CheginiSoroush/flash-panel@main/package.json'
+        url: 'https://cdn.jsdelivr.net/gh/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-@main/package.json'
     }
 ];
 

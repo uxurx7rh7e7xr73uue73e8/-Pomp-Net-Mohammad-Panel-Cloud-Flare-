@@ -253,6 +253,20 @@ URL پنل معمولاً فیلتره. تلگرامت نه.
 
 ## 🚀 نصب
 
+### 🚀 Deploy از GitHub Actions
+
+برای انتشار نسخه‌ی این مخزن روی حساب Cloudflare خودت:
+
+1. در تنظیمات مخزن، فقط یک Secret با نام `CLOUDFLARE_API_TOKEN` بساز.
+2. توکن باید دسترسی‌های `Workers Scripts:Edit` و `Workers KV Storage:Edit` داشته باشد.
+3. وارد [GitHub Actions → Deploy POMP NET MOHAMMAD](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml) شو و **Run workflow** را بزن.
+4. شناسه‌ی Account ID و نام Worker را وارد کن.
+
+Workflow به‌صورت خودکار زیردامنه‌ی workers.dev حساب را پیدا می‌کند، KV را می‌سازد یا KV قبلی را نگه می‌دارد، شناسه‌ها و رمزهای تصادفی مخصوص همان نصب را تولید می‌کند، پنل را Build و Deploy می‌کند، آدرس ورود عمومی را آزمایش می‌کند و شناسه‌ی KV را در مخزن ذخیره می‌کند. توکن API داخل فایل Worker قرار نمی‌گیرد؛ در KV خصوصی همان نصب نگهداری می‌شود.
+
+> ⚠️ این مسیر فعلاً برای راه‌اندازی و آزمایش عمومی روی `workers.dev` است. لینک ورود و مسیر مخفی پنل را عمومی منتشر نکن. برای استفاده‌ی پایدار، بعداً دامنه‌ی اختصاصی Cloudflare را متصل کن.
+
+
 ### 🪄 ویزارد اصلی پروژه مبدأ — ۶۰ ثانیه، بدون خط فرمان
 
 **[→ ویزارد اصلی پروژه مبدأ را خودت نصب کن](https://github.com/CheginiSoroush/flash-wizard)**

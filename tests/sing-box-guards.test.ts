@@ -149,8 +149,8 @@ describe('sing-box generator guards — xray-core parity (v0.8.43)', () => {
         const selector = config.outbounds.find((o: any) => o.tag === '✅ Selector');
 
         // کد قدیمی: پروفایل‌های دامنه‌ی اصلی به گروه D (دامنه‌ی سفارشی) می‌رفتند
-        expect(selector.outbounds).not.toContain('⚡ Best Ping D 🚀');
-        expect(selector.outbounds).toContain('⚡ Best Ping 🚀');
+        expect(selector.outbounds).not.toContain('⚡ POMP NET MOHAMMAD • BEST PING D 🚀');
+        expect(selector.outbounds).toContain('⚡ POMP NET MOHAMMAD • BEST PING 🚀');
     });
 
     it('a real custom domain still gets its own "D" group (over-removal guard)', async () => {
@@ -159,10 +159,10 @@ describe('sing-box generator guards — xray-core parity (v0.8.43)', () => {
         const config = JSON.parse(await (await getSbCustomConfig(false)).text());
         const selector = config.outbounds.find((o: any) => o.tag === '✅ Selector');
 
-        expect(selector.outbounds).toContain('⚡ Best Ping D 🚀');
-        expect(selector.outbounds).toContain('⚡ Best Ping 🚀');
+        expect(selector.outbounds).toContain('⚡ POMP NET MOHAMMAD • BEST PING D 🚀');
+        expect(selector.outbounds).toContain('⚡ POMP NET MOHAMMAD • BEST PING 🚀');
 
-        const dGroup = config.outbounds.find((o: any) => o.tag === '⚡ Best Ping D 🚀');
+        const dGroup = config.outbounds.find((o: any) => o.tag === '⚡ POMP NET MOHAMMAD • BEST PING D 🚀');
         expect(dGroup.outbounds.length).toBeGreaterThan(0);
     });
 });

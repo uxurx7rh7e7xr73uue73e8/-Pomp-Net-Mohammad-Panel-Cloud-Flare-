@@ -60,7 +60,7 @@ jobs:
           config = config.replaceAll('"YOUR_KV_NAMESPACE_ID"', JSON.stringify(process.env.CF_KV_ID));
           config = config.replace('"name": "flash-panel"', '"name": "pomp-net-mohammad"');
           config = config.replace('"workers_dev": false', '"workers_dev": true');
-          config = config.replace(/"routes"\\s*:\\s*\\[\\s*\\{[^}]*\\}\\s*\\],?\\s*/s, '');
+          config = config.replace(/"routes"\s*:\s*\[\s*\{[^}]*\}\s*\],?\s*/s, '');
           if (config.includes('YOUR_ACCOUNT_ID') || config.includes('YOUR_KV_NAMESPACE_ID') || config.includes('YOUR_DOMAIN') || config.includes('YOUR_ZONE')) {
             throw new Error('Unresolved Cloudflare placeholders remain in Wrangler config');
           }

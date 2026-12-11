@@ -4,6 +4,8 @@ declare global {
     interface Env {
         readonly CF_PAGES: string;
         readonly kv: KVNamespace;
+        /** Optional encrypted Cloudflare Worker Secret; preferred over legacy KV token storage. */
+        readonly CF_API_TOKEN?: string;
         readonly UUID?: string;
         readonly TR_PASS?: string;
     }

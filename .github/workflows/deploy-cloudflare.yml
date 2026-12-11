@@ -12,6 +12,14 @@ on:
         required: true
         default: pomp-net-mohammad
         type: string
+      deploy_mode:
+        description: Fast uses a prebuilt artifact for this exact commit; Full rebuilds and tests now.
+        required: true
+        default: fast
+        type: choice
+        options:
+          - fast
+          - full
 permissions:
   contents: write
 jobs:
@@ -133,23 +141,44 @@ jobs:
           test -n "$KV_ID"
           echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Node
+      - name: Setup Node (Full mode only)
+        if: inputs.deploy_mode == 'full'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies (cached, no audit overhead)
-        run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
+      - name: Install dependencies, validate, test and build (Full mode)
+        if: inputs.deploy_mode == 'full'
+        run: |
+          set -euo pipefail
+          npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
+          npm run check
+          npm test
+          npm run build
 
-      - name: TypeScript validation
-        run: npm run check
-
-      - name: Automated tests
-        run: npm test
-
-      - name: Production build
-        run: npm run build
+      - name: Download prebuilt Worker for this exact commit (Fast mode)
+        if: inputs.deploy_mode == 'fast'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          RUN_ID=$(gh run list --repo "$GH_REPO" --workflow prepare-cloudflare-build.yml \
+            --branch "$DEFAULT_BRANCH" --status success --limit 20 \
+            --json databaseId,headSha \
+            --jq ".[] | select(.headSha == \"$EXPECTED_SHA\") | .databaseId" | head -n 1)
+          if [ -z "$RUN_ID" ]; then
+            echo "::error::No successful prebuild artifact exists for this exact commit. Run the Full deploy mode once, or wait for the Build & test workflow to finish."
+            exit 1
+          fi
+          mkdir -p dist
+          gh run download "$RUN_ID" --repo "$GH_REPO" --name cloudflare-worker-build --dir dist
+          test -s dist/worker.js
+          test -s dist/build-info.json
+          echo "Verified prebuilt artifact from commit $EXPECTED_SHA (workflow run $RUN_ID)."
 
       - name: Generate unique private panel identity for this installation
         id: identity

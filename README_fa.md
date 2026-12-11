@@ -251,21 +251,36 @@ URL پنل معمولاً فیلتره. تلگرامت نه.
 
 ---
 
-## 🚀 نصب
+## 🚀 نصب مستقل روی حساب Cloudflare خودت
 
-### 🚀 Deploy از GitHub Actions
+هر نفر می‌تواند نسخه‌ی مستقل خودش از **POMP NET MOHAMMAD** را روی حساب Cloudflare خودش Deploy کند. برای اینکه توکن هر شخص محرمانه بماند، اول باید مخزن را Fork کند؛ توکن را داخل فرم عمومی یا کد وارد نکن.
 
-برای انتشار نسخه‌ی این مخزن روی حساب Cloudflare خودت:
+### ۱) ساخت نسخه‌ی شخصی
+1. بالای همین صفحه‌ی GitHub روی **Fork** بزن.
+2. مخزن را به حساب GitHub خودت Fork کن.
+3. وارد نسخه‌ی Fork شده‌ی خودت شو؛ مراحل بعدی را در همان مخزن انجام بده.
 
-1. در تنظیمات مخزن، فقط یک Secret با نام `CLOUDFLARE_API_TOKEN` بساز.
-2. توکن باید دسترسی‌های `Workers Scripts:Edit` و `Workers KV Storage:Edit` داشته باشد.
-3. وارد [GitHub Actions → Deploy POMP NET MOHAMMAD](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml) شو و **Run workflow** را بزن.
-4. شناسه‌ی Account ID و نام Worker را وارد کن.
+### ۲) ثبت امن توکن Cloudflare
+1. در حساب Cloudflare خودت یک API Token بساز.
+2. دسترسی‌های لازم: **Account → Workers Scripts → Edit** و **Account → Workers KV Storage → Edit**. دسترسی Account ID همان اکانتی باشد که می‌خواهی Worker در آن ساخته شود.
+3. در مخزن Fork خودت برو به **Settings → Secrets and variables → Actions → New repository secret**.
+4. نام Secret را دقیقاً این بگذار: `CLOUDFLARE_API_TOKEN`
+5. مقدار توکن را در فیلد Secret وارد و ذخیره کن. توکن را در Issues، پیام‌ها، کد، ورودی‌های Run workflow یا فایل‌های مخزن قرار نده.
 
-Workflow به‌صورت خودکار زیردامنه‌ی workers.dev حساب را پیدا می‌کند، KV را می‌سازد یا KV قبلی را نگه می‌دارد، شناسه‌ها و رمزهای تصادفی مخصوص همان نصب را تولید می‌کند، پنل را Build و Deploy می‌کند، آدرس ورود عمومی را آزمایش می‌کند و شناسه‌ی KV را در مخزن ذخیره می‌کند. توکن API داخل فایل Worker قرار نمی‌گیرد؛ در KV خصوصی همان نصب نگهداری می‌شود.
+### ۳) اجرای Deploy
+1. در مخزن Fork خودت، تب **Actions** را باز کن.
+2. گردش‌کار **Deploy POMP NET MOHAMMAD to Cloudflare** را انتخاب کن و **Run workflow** را بزن.
+3. در `cloudflare_account_id`، شناسه‌ی ۳۲ رقمی Account ID خودت را وارد کن.
+4. در `worker_name` یک نام یکتا با حروف کوچک، عدد و خط تیره وارد کن؛ سپس اجرا را تأیید کن.
 
-> ⚠️ این مسیر فعلاً برای راه‌اندازی و آزمایش عمومی روی `workers.dev` است. لینک ورود و مسیر مخفی پنل را عمومی منتشر نکن. برای استفاده‌ی پایدار، بعداً دامنه‌ی اختصاصی Cloudflare را متصل کن.
+Workflow توکن را از GitHub Secret می‌خواند، KV مخصوص حساب/نصب را پیدا یا ایجاد می‌کند، توکن را با کلید خصوصی `cfApiToken` در همان KV ذخیره می‌کند، پروژه را بررسی و Build می‌کند، Worker را Deploy می‌کند و آدرس صفحه‌ی ورود را آزمایش می‌کند. توکن وارد فایل Worker یا کد سمت مرورگر نمی‌شود.
 
+### نکات مهم
+- هر کاربر باید از **Fork خودش + Secret خودش + حساب Cloudflare خودش** استفاده کند؛ Secret مخزن اصلی برای Forkها به ارث نمی‌رسد.
+- اگر GitHub هنگام ذخیره‌ی شناسه‌ی KV اجازه‌ی نوشتن نداد: در Fork برو به **Settings → Actions → General → Workflow permissions** و گزینه‌ی **Read and write permissions** را فعال کن.
+- اجرای مجدد Deploy روی همان Worker می‌تواند شناسه‌ها و مسیر خصوصی ورود را دوباره بسازد؛ بنابراین لینک‌ها و کانفیگ‌های قبلی ممکن است نیاز به به‌روزرسانی داشته باشند. بی‌دلیل Deploy را دوباره اجرا نکن.
+- استفاده از Cloudflare Workers/KV تابع سهمیه‌ها و محدودیت‌های پلن Cloudflare است؛ «رایگان» به معنی منابع نامحدود نیست.
+- برای هر نصب، لینک ورود را خصوصی نگه دار و از انتشار عمومی آن خودداری کن.
 
 ### 🪄 ویزارد اصلی پروژه مبدأ — ۶۰ ثانیه، بدون خط فرمان
 

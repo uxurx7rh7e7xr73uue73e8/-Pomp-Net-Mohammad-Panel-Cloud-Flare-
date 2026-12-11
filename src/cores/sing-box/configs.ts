@@ -117,10 +117,10 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
     const outbounds: Outbound[] = [];
 
     const tagGroup: TagGroup = {
-        '⚡ Best Ping 🚀': [],
-        '⚡ 🔗 Best Ping 🚀': [],
-        '⚡ Best Ping D 🚀': [],
-        '⚡ 🔗 Best Ping D 🚀': [],
+        '⚡ POMP NET MOHAMMAD • BEST PING 🚀': [],
+        '⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀': [],
+        '⚡ POMP NET MOHAMMAD • BEST PING D 🚀': [],
+        '⚡ 🔗 POMP NET MOHAMMAD • BEST PING D 🚀': [],
     };
 
     for (const domain of domains) {
@@ -160,9 +160,9 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
                 outbounds.push(outbound);
 
                 if (isCustomDomain) {
-                    tagGroup['⚡ Best Ping D 🚀'].push(tag);
+                    tagGroup['⚡ POMP NET MOHAMMAD • BEST PING D 🚀'].push(tag);
                 } else {
-                    tagGroup['⚡ Best Ping 🚀'].push(tag);
+                    tagGroup['⚡ POMP NET MOHAMMAD • BEST PING 🚀'].push(tag);
                 }
 
                 if (isChain) {
@@ -174,9 +174,9 @@ export async function getSbCustomConfig(isFragment: boolean): Promise<Response> 
                     outbounds.push(chain);
 
                     if (isCustomDomain) {
-                        tagGroup['⚡ 🔗 Best Ping D 🚀'].push(chainTag);
+                        tagGroup['⚡ 🔗 POMP NET MOHAMMAD • BEST PING D 🚀'].push(chainTag);
                     } else {
-                        tagGroup['⚡ 🔗 Best Ping 🚀'].push(chainTag);
+                        tagGroup['⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀'].push(chainTag);
                     }
                 }
 
@@ -213,16 +213,16 @@ export async function getSbWarpConfig(): Promise<Response> {
     const outbounds: WireguardEndpoint[] = [];
 
     const tagGroup: TagGroup = {
-        '⚡ Warp - Best Ping 🚀': [],
-        '⚡ WoW - Best Ping 🚀': []
+        '⚡ Warp - POMP NET MOHAMMAD • BEST PING 🚀': [],
+        '⚡ WoW - POMP NET MOHAMMAD • BEST PING 🚀': []
     };
 
     warpEndpoints.forEach((endpoint, index) => {
         const warpTag = `⚡ ${index + 1}. Warp 🇮🇷`;
-        tagGroup['⚡ Warp - Best Ping 🚀'].push(warpTag);
+        tagGroup['⚡ Warp - POMP NET MOHAMMAD • BEST PING 🚀'].push(warpTag);
 
         const wowTag = `⚡ ${index + 1}. WoW 🌍`;
-        tagGroup['⚡ WoW - Best Ping 🚀'].push(wowTag);
+        tagGroup['⚡ WoW - POMP NET MOHAMMAD • BEST PING 🚀'].push(wowTag);
 
         const warpOutbound = buildWarpOutbound(warpAccounts[0], warpTag, endpoint);
         const wowOutbound = buildWarpOutbound(warpAccounts[1], wowTag, endpoint, warpTag);

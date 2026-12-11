@@ -1,0 +1,50 @@
+name: Prepare verified Cloudflare Worker build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pomp-net-mohammad-prebuild-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact source commit
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
+
+      - name: TypeScript validation
+        run: npm run check
+
+      - name: Automated tests
+        run: npm test
+
+      - name: Build production Worker
+        run: npm run build
+
+      - name: Publish commit-bound build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-worker-build
+          path: |
+            dist/worker.js
+            dist/build-info.json
+          if-no-files-found: error
+          retention-days: 7

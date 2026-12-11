@@ -103,8 +103,8 @@ async function getUsage() {
 async function checkVersion(panelVersion) {
     // آینه‌ی دوم: raw.githubusercontent در بعضی شبکه‌ها سنگین‌گیری/فیلتر می‌شود — jsDelivr پشتیبان است
     const sources = [
-        'https://raw.githubusercontent.com/CheginiSoroush/flash-panel/refs/heads/main/package.json',
-        'https://cdn.jsdelivr.net/gh/CheginiSoroush/flash-panel@main/package.json'
+        'https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/main/package.json',
+        'https://cdn.jsdelivr.net/gh/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-@main/package.json'
     ];
     const btn = document.getElementById('updatePanel');
     const setHint = text => { if (btn) btn.title = text; };
@@ -369,7 +369,7 @@ function generateUserSubUrl(userId, type, core, tag) {
 function generateSubLink(subPath, type, core, tag) {
     const url = new URL(`./sub/${subPath}`, window.location.href);
     url.searchParams.append('app', core);
-    url.hash = `⚡ Flash ${tag}`;
+    url.hash = `✦ POMP NET MOHAMMAD ${tag}`;
 
     if (core === 'sing-box' && type !== 'raw') {
         return `sing-box://import-remote-profile?url=${url.href}`;
@@ -665,7 +665,7 @@ async function exportSettingsBackup(btn) {
         }
 
         const disposition = res.headers.get('Content-Disposition') || '';
-        const filename = disposition.match(/filename="?([^";]+)"?/)?.[1] || 'flash-panel-backup.json';
+        const filename = disposition.match(/filename="?([^";]+)"?/)?.[1] || 'pomp-net-mohammad-backup.json';
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
 
@@ -697,7 +697,7 @@ async function importSettingsBackup(input) {
     try {
         backup = JSON.parse(await file.text());
     } catch {
-        notify('error', 'Restore settings', ['Invalid file — a Flash Panel backup JSON is required.']);
+        notify('error', 'Restore settings', ['Invalid file — a POMP NET MOHAMMAD backup JSON is required.']);
         return;
     }
 

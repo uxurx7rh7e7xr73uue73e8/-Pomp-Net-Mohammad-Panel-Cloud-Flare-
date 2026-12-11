@@ -116,7 +116,7 @@ function dialOf(config: AnyConfig): { address?: string; port?: number } {
 }
 
 function isIndividual(config: AnyConfig): boolean {
-    return !config.remarks.includes('Best Ping')
+    return !config.remarks.toLowerCase().includes('best ping')
         && !config.remarks.includes('Smart Fragment')
         && !config.remarks.includes('Serverless');
 }

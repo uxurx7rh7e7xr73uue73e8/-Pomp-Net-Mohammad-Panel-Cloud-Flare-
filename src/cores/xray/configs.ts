@@ -170,7 +170,7 @@ async function addBestPingConfigs(
     const customDomainSign = isCustomDomain ? 'D ' : '';
     const configType = `${fragmentSign}${customDomainSign}`;
 
-    const remark = `⚡ ${chainSign}Best Ping ${configType}🚀`;
+    const remark = `⚡ ${chainSign}POMP NET MOHAMMAD • BEST PING ${configType}🚀`;
     const outbounds = [
         ...chainOutbounds,
         ...proxyOutbounds
@@ -235,7 +235,7 @@ async function addBestFragmentConfigs(
 
     const chainSign = isChain ? '🔗 ' : '';
     const config = await buildConfig({
-        remark: `⚡ ${chainSign}Smart Fragment 🧠`,
+        remark: `⚡ ${chainSign}POMP NET MOHAMMAD • SMART FRAGMENT 🧠`,
         outbounds,
         isBalancer: true,
         isChain,
@@ -264,7 +264,7 @@ async function addWorkerlessConfigs(configs: Config[]) {
     ];
 
     const cfDnsConfig = await buildConfig({
-        remark: `⚡ 1 - Serverless 🌟`,
+        remark: `⚡ 1 - POMP NET MOHAMMAD • EDGE 🌟`,
         outbounds,
         isBalancer: false,
         isChain: false,
@@ -277,7 +277,7 @@ async function addWorkerlessConfigs(configs: Config[]) {
     });
 
     const googleDnsConfig = await buildConfig({
-        remark: `⚡ 2 - Serverless 🌟`,
+        remark: `⚡ 2 - POMP NET MOHAMMAD • EDGE 🌟`,
         outbounds,
         isBalancer: false,
         isChain: false,
@@ -323,8 +323,8 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
         // [443] یعنی سابِ بدون هیچ کانفیگ ورکری، فقط دو کپی upstream. حالا
         // upstream یک «نقطه‌ی ورود اضافه» است — اول صف، بدون تداخل با پورت‌های
         // عادی. totalHosts هم حالا شامل upstreamServer می‌ماند (قبلاً قبل از
-        // unshift کپی می‌شد و از bypass‌های DNS در Best Ping جا می‌ماند → حل
-        // وابستگی DNS برای خودِ سرور upstream در پروفایل Best Ping).
+        // unshift کپی می‌شد و از bypass‌های DNS در POMP NET MOHAMMAD • BEST PING جا می‌ماند → حل
+        // وابستگی DNS برای خودِ سرور upstream در پروفایل POMP NET MOHAMMAD • BEST PING).
         const hasUpstream = !!(upstreamServer && upstreamPort && !isFragment);
         if (hasUpstream) totalHosts.unshift(upstreamServer);
 
@@ -454,7 +454,7 @@ export async function getXrWarpConfigs(
     }
 
     const warpBestPing = await buildConfig({
-        remark: `⚡ Warp${proIndicator}- Best Ping 🚀`,
+        remark: `⚡ Warp${proIndicator}- POMP NET MOHAMMAD • BEST PING 🚀`,
         outbounds: [...proxies],
         isBalancer: true,
         isChain: false,
@@ -465,7 +465,7 @@ export async function getXrWarpConfigs(
     });
 
     const wowBestPing = await buildConfig({
-        remark: `⚡ WoW${proIndicator}- Best Ping 🚀`,
+        remark: `⚡ WoW${proIndicator}- POMP NET MOHAMMAD • BEST PING 🚀`,
         outbounds: [...chains, ...proxies],
         isBalancer: true,
         isChain: true,

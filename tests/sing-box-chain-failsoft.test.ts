@@ -118,7 +118,7 @@ describe('sing-box chain fail-soft (v0.8.54 contract — clash v0.8.51 parity)',
         expect(chained.length).toBe(0);
         // گروه زنجیره خالی مانده → در selector هم نیست
         const selector = (config.outbounds as any[]).find(o => o.tag === '✅ Selector');
-        expect(selector.outbounds).not.toContain('⚡ 🔗 Best Ping 🚀');
+        expect(selector.outbounds).not.toContain('⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀');
     });
 
     it('a partial legacy chainProxyParams blob (no server) serves without chain (contract guard)', async () => {
@@ -148,6 +148,6 @@ describe('sing-box chain fail-soft (v0.8.54 contract — clash v0.8.51 parity)',
         expect(chained.length).toBeGreaterThan(0);
         expect(chained[0].server).toBe('chain.example.com');
         const selector = (config.outbounds as any[]).find(o => o.tag === '✅ Selector');
-        expect(selector.outbounds).toContain('⚡ 🔗 Best Ping 🚀');
+        expect(selector.outbounds).toContain('⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀');
     });
 });

@@ -19,8 +19,8 @@ export async function buildDNS(isChain: boolean, isWarp: boolean, isPro: boolean
     const finalLocalDNS = localDNS === 'localhost' ? 'system' : `${localDNS}#DIRECT`;
     const proSign = isPro ? 'Pro ' : '';
     const remoteDnsDetour = isWarp
-        ? `⚡ Warp ${proSign}- Best Ping 🚀`
-        : isChain ? '⚡ Best Ping 🚀' : '✅ Selector';
+        ? `⚡ Warp ${proSign}- POMP NET MOHAMMAD • BEST PING 🚀`
+        : isChain ? '⚡ POMP NET MOHAMMAD • BEST PING 🚀' : '✅ Selector';
 
     const finalRemoteDNS = `${isWarp ? warpRemoteDNS : remoteDNS}#${remoteDnsDetour}`;
     const hosts: DnsHosts = {};

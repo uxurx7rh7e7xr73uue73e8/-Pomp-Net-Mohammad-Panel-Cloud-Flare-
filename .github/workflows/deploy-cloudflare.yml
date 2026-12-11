@@ -5,6 +5,7 @@ on:
       cloudflare_account_id:
         description: Cloudflare Account ID (32-character ID; not a secret)
         required: true
+        default: a3442cd2693abe9282287ccdd8072fef
         type: string
       worker_name:
         description: Worker name (lowercase letters, numbers and hyphens)

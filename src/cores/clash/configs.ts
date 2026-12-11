@@ -114,10 +114,10 @@ export async function getClNormalConfig(): Promise<Response> {
 
     const outbounds: Outbound[] = [];
     const tagGroup: TagGroup = {
-        '⚡ Best Ping 🚀': [],
-        '⚡ 🔗 Best Ping 🚀': [],
-        '⚡ Best Ping D 🚀': [],
-        '⚡ 🔗 Best Ping D 🚀': [],
+        '⚡ POMP NET MOHAMMAD • BEST PING 🚀': [],
+        '⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀': [],
+        '⚡ POMP NET MOHAMMAD • BEST PING D 🚀': [],
+        '⚡ 🔗 POMP NET MOHAMMAD • BEST PING D 🚀': [],
     };
 
     for (const domain of domains) {
@@ -151,9 +151,9 @@ export async function getClNormalConfig(): Promise<Response> {
                 if (outbound) {
                     outbounds.push(outbound);
                     if (domain === customDomain && domain !== mainDomain) {
-                        tagGroup['⚡ Best Ping D 🚀'].push(tag);
+                        tagGroup['⚡ POMP NET MOHAMMAD • BEST PING D 🚀'].push(tag);
                     } else {
-                        tagGroup['⚡ Best Ping 🚀'].push(tag);
+                        tagGroup['⚡ POMP NET MOHAMMAD • BEST PING 🚀'].push(tag);
                     }
 
                     if (isChain) {
@@ -165,9 +165,9 @@ export async function getClNormalConfig(): Promise<Response> {
                         outbounds.push(chain);
 
                         if (domain === customDomain && domain !== mainDomain) {
-                            tagGroup['⚡ 🔗 Best Ping D 🚀'].push(chainTag);
+                            tagGroup['⚡ 🔗 POMP NET MOHAMMAD • BEST PING D 🚀'].push(chainTag);
                         } else {
-                            tagGroup['⚡ 🔗 Best Ping 🚀'].push(chainTag);
+                            tagGroup['⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀'].push(chainTag);
                         }
                     }
 
@@ -206,16 +206,16 @@ export async function getClWarpConfig(isPro: boolean): Promise<Response> {
     const outbounds: WireguardOutbound[] = [];
     const proSign = isPro ? 'Pro ' : '';
     const tagGroup: TagGroup = {
-        [`⚡ Warp ${proSign}- Best Ping 🚀`]: [],
-        [`⚡ WoW ${proSign}- Best Ping 🚀`]: []
+        [`⚡ Warp ${proSign}- POMP NET MOHAMMAD • BEST PING 🚀`]: [],
+        [`⚡ WoW ${proSign}- POMP NET MOHAMMAD • BEST PING 🚀`]: []
     };
 
     warpEndpoints.forEach((endpoint, index) => {
         const warpTag = `⚡ ${index + 1}. Warp ${proSign}🇮🇷`;
-        tagGroup[`⚡ Warp ${proSign}- Best Ping 🚀`].push(warpTag);
+        tagGroup[`⚡ Warp ${proSign}- POMP NET MOHAMMAD • BEST PING 🚀`].push(warpTag);
 
         const wowTag = `⚡ ${index + 1}. WoW ${proSign}🌍`;
-        tagGroup[`⚡ WoW ${proSign}- Best Ping 🚀`].push(wowTag);
+        tagGroup[`⚡ WoW ${proSign}- POMP NET MOHAMMAD • BEST PING 🚀`].push(wowTag);
 
         const warpOutbound = buildWarpOutbound(warpAccounts[0], warpTag, endpoint, '', isPro);
         const wowOutbound = buildWarpOutbound(warpAccounts[1], wowTag, endpoint, warpTag, false);

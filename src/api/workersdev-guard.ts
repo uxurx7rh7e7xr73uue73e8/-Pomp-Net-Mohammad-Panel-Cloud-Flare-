@@ -89,8 +89,16 @@ async function cfJson(accID: string, apiToken: string, path: string, method: str
  * اگر لیست‌کردن اسکریپت‌ها ممنوع بود (توکن محدود)، فقط اسکریپت خود پنل چک می‌شود.
  */
 export async function ensureWorkersDevDisabled(): Promise<WorkersDevGuardResult> {
-    const { accID, apiToken } = getGlobals();
+    const { accID, apiToken, mainDomain } = getGlobals();
     const result: WorkersDevGuardResult = { ok: false, checked: [], enabledFound: [], disabled: [], leftOpen: [] };
+
+    // وقتی workers.dev دامنه‌ی اصلی همین نصب است، خاموش‌کردنش سرویس را از دسترس خارج می‌کند.
+    // در این حالت گارد باید از تغییر تنظیمات این حساب صرف‌نظر کند.
+    if (mainDomain?.toLowerCase().endsWith('.workers.dev')) {
+        result.ok = true;
+        result.error = 'workers.dev is the active panel hostname; guard skipped to preserve availability';
+        return result;
+    }
 
     if (!accID || !apiToken) {
         result.error = 'missing accID/apiToken in embedded settings';

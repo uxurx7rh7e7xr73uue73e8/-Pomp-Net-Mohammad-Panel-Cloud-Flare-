@@ -125,7 +125,7 @@ describe('clash chain fail-soft (v0.8.51 contract)', () => {
         expect(chained.length).toBe(0);
         // گروه زنجیره هم خالی مانده → حذف شده (buildConfig گروه‌های خالی را می‌ریزد)
         const groupNames = (config['proxy-groups'] as any[]).map(g => g.name);
-        expect(groupNames).not.toContain('⚡ 🔗 Best Ping 🚀');
+        expect(groupNames).not.toContain('⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀');
     });
 
     it('an entirely unparseable chainProxy URL cannot 500 the whole sub', async () => {
@@ -150,7 +150,7 @@ describe('clash chain fail-soft (v0.8.51 contract)', () => {
         expect(chained.length).toBeGreaterThan(0);
         expect(chained[0].server).toBe('chain.example.com');
         // گروه زنجیره با گره‌های زنجیره پر شده
-        const chainGroup = (config['proxy-groups'] as any[]).find(g => g.name === '⚡ 🔗 Best Ping 🚀');
+        const chainGroup = (config['proxy-groups'] as any[]).find(g => g.name === '⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀');
         expect(chainGroup.proxies.length).toBe(chained.length);
     });
 });

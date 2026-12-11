@@ -1,76 +1,30 @@
-/* POMP NET MOHAMMAD — اختصاصی، بدون تغییر در منطق پنل */
+/* POMP NET MOHAMMAD — animated identity system */
 :root {
-  color-scheme: dark;
-  --color-bg-main: radial-gradient(ellipse at 50% 0%, #211044 0%, #090611 48%, #030207 100%);
-  --color-bg-card: rgba(22, 14, 38, .78);
-  --color-bg-input: rgba(8, 5, 16, .82);
-  --color-bg-modal: #130d20;
-  --color-bg-btn: rgba(151, 71, 255, .18);
-  --color-border-ui: rgba(190, 145, 255, .22);
-  --color-border-accent: rgba(174, 105, 255, .58);
-  --color-text-primary: #f7f0ff;
-  --color-text-secondary: #c9b8df;
-  --color-text-muted: #9885ad;
-  --color-text-btn: #fff;
-  --color-brand-primary: #a855f7;
-  --color-brand-hover: #c084fc;
-  --color-brand-light-focus: rgba(168, 85, 247, .4);
-  --shadow-card: 0 12px 40px rgba(0,0,0,.42), 0 0 24px rgba(139, 55, 255, .10);
-  --shadow-input-focus: 0 0 0 3px rgba(168,85,247,.25), 0 0 22px rgba(168,85,247,.18);
+ --color-bg-main: radial-gradient(ellipse at 50% 0%, #211044 0%, #090611 48%, #030207 100%);
+ --color-bg-card: rgba(22,14,38,.82); --color-bg-input: rgba(8,5,16,.88);
+ --color-bg-modal: #130d20; --color-bg-btn: rgba(151,71,255,.2);
+ --color-border-ui: rgba(190,145,255,.22); --color-border-accent: rgba(174,105,255,.62);
+ --color-text-primary:#f7f0ff; --color-text-secondary:#c9b8df; --color-text-muted:#9885ad;
+ --color-brand-primary:#a855f7; --color-brand-hover:#c084fc;
+ --shadow-card:0 12px 40px rgba(0,0,0,.42),0 0 24px rgba(139,55,255,.12);
+ --shadow-input-focus:0 0 0 3px rgba(168,85,247,.25),0 0 22px rgba(168,85,247,.18);
 }
-html { direction: rtl; }
-body {
-  direction: rtl;
-  text-align: right;
-  background: var(--color-bg-main);
-  color: var(--color-text-primary);
-  font-family: 'Vazirmatn', Tahoma, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-.header, .header-title, .dashboard-info, .dashboard-action, .usage-history-head {
-  direction: rtl;
-}
-.container, .form-container, .section, .accordion-item {
-  border-color: var(--color-border-ui);
-}
-.container, .section, .accordion-item details {
-  backdrop-filter: blur(18px);
-}
-.button, button, .form-control.apply {
-  border-radius: 14px;
-  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
-}
-.button.apply, .form-control.apply, button[type="submit"] {
-  background: linear-gradient(135deg, #8b35e8, #6422b5) !important;
-  color: #fff !important;
-  border: 1px solid rgba(208,170,255,.5) !important;
-  box-shadow: 0 6px 22px rgba(139,53,232,.28);
-  font-weight: 800;
-}
-.button:hover, button:hover { transform: translateY(-1px); }
-.header-title, h1, h2, h3 {
-  color: #f4eaff;
-}
-.header-title h1, .header h1 {
-  background: linear-gradient(90deg, #f3e8ff, #c084fc 65%, #a855f7);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-a, .link { color: #c084fc; }
-a:hover, .link:hover { color: #e9d5ff; }
-input, select, textarea {
-  direction: rtl;
-  text-align: right;
-  border-color: rgba(190,145,255,.28) !important;
-}
-::selection { background: rgba(168,85,247,.38); }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #090611; }
-::-webkit-scrollbar-thumb { background: #59317f; border-radius: 8px; }
-:focus-visible { outline: 2px solid #c084fc; outline-offset: 3px; }
-@media (max-width: 640px) {
-  .header { gap: 10px; }
-  .container { max-width: 100%; }
-  .button, button { min-height: 44px; }
-}
+html,body{direction:rtl} body{background:var(--color-bg-main);color:var(--color-text-primary);font-family:'Vazirmatn',Tahoma,system-ui,sans-serif}
+.header,.header-title,.dashboard-info,.dashboard-action,.usage-history-head{direction:rtl}
+.container,.form-container,.section,.accordion-item{border-color:var(--color-border-ui)}
+.container,.section,.accordion-item details{backdrop-filter:blur(18px)}
+.button,button{border-radius:14px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.button.apply,.form-control.apply,button[type=submit]{background:linear-gradient(135deg,#8b35e8,#6422b5)!important;color:#fff!important;border:1px solid rgba(208,170,255,.5)!important;box-shadow:0 6px 22px rgba(139,53,232,.28);font-weight:800}
+.header-title h1,.header h1{background:linear-gradient(90deg,#f3e8ff,#c084fc 65%,#a855f7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+a,.link{color:#c084fc} input,select,textarea{direction:rtl;text-align:right}
+.pomp-emblem{width:58px;height:58px;flex:0 0 58px;overflow:visible;filter:drop-shadow(0 0 10px rgba(168,85,247,.55));}
+.pomp-orbit-a{transform-origin:48px 48px;animation:pompOrbit 12s linear infinite}
+.pomp-orbit-b{transform-origin:48px 48px;animation:pompOrbitReverse 9s linear infinite}
+.pomp-bolt{transform-origin:48px 48px;animation:pompPulse 2.4s ease-in-out infinite}
+.pomp-star{transform-origin:center;animation:pompTwinkle 2s ease-in-out infinite}
+.pomp-star.delay{animation-delay:1s}
+@keyframes pompOrbit{to{transform:rotate(360deg)}} @keyframes pompOrbitReverse{to{transform:rotate(-360deg)}}
+@keyframes pompPulse{0%,100%{filter:drop-shadow(0 0 2px #c084fc);transform:scale(1)}50%{filter:drop-shadow(0 0 9px #a855f7);transform:scale(1.08)}}
+@keyframes pompTwinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pomp-orbit-a,.pomp-orbit-b,.pomp-bolt,.pomp-star{animation:none}}
+@media(max-width:640px){.header{gap:10px}.container{max-width:100%}.button,button{min-height:44px}.pomp-emblem{width:52px;height:52px;flex-basis:52px}}

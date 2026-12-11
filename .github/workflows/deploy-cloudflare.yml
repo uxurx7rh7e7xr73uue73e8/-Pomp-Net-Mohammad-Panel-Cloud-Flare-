@@ -1,15 +1,10 @@
 name: Deploy POMP NET MOHAMMAD to Cloudflare
 on:
-  workflow_run:
-    workflows: ["POMP NET MOHAMMAD CI"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -19,7 +14,7 @@ jobs:
       - name: Checkout verified commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event.repository.default_branch }}
       - name: Validate account credentials and panel identity
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -35,11 +30,19 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_KV_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID || secrets.CLOUDFLARE_KV_ID }}
+          CF_STATE_FILE: .cloudflare/kv-namespace.json
         run: |
           set -euo pipefail
+          if [ -z "$CF_KV_ID" ] && [ -f "$CF_STATE_FILE" ]; then
+            CF_KV_ID=$(node -e '
+              const fs=require("node:fs");
+              const s=JSON.parse(fs.readFileSync(process.env.CF_STATE_FILE,"utf8"));
+              if (s.accountId === process.env.CF_ACCOUNT_ID && s.title === "POMP_NET_MOHAMMAD_DATA") process.stdout.write(s.namespaceId || "");
+            ')
+          fi
           if [ -n "$CF_KV_ID" ]; then
             echo "id=$CF_KV_ID" >> "$GITHUB_OUTPUT"
-            echo "Using the explicitly configured existing KV namespace."
+            echo "Reusing this repository's saved KV namespace ID."
             exit 0
           fi
           API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces"
@@ -71,6 +74,32 @@ jobs:
           fi
           test -n "$KV_ID"
           echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
+      - name: Save this install's KV ID in the deployer's GitHub repository
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_KV_ID: ${{ steps.kv.outputs.id }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cloudflare
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const state = {
+            title: 'POMP_NET_MOHAMMAD_DATA',
+            accountId: process.env.CF_ACCOUNT_ID,
+            namespaceId: process.env.CF_KV_ID
+          };
+          fs.writeFileSync('.cloudflare/kv-namespace.json', JSON.stringify(state, null, 2) + '\\n');
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .cloudflare/kv-namespace.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Save this install's Cloudflare KV namespace ID"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          else
+            echo "KV namespace ID is already saved in this repository."
+          fi
       - name: Setup Node
         uses: actions/setup-node@v4
         with:

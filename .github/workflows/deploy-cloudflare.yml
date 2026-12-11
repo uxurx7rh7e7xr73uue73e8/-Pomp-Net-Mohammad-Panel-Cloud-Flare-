@@ -78,13 +78,22 @@ jobs:
           CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
           CF_KV_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID || secrets.CLOUDFLARE_KV_ID }}
           CF_STATE_FILE: .cloudflare/kv-namespace.json
+          WORKER_NAME: ${{ inputs.worker_name }}
         run: |
           set -euo pipefail
+          # The default install keeps the legacy namespace ID saved by this repository.
+          # Additional Worker names get their own namespace and cannot share panel data.
+          if [ "$WORKER_NAME" = "pomp-net-mohammad" ]; then
+            KV_TITLE="POMP_NET_MOHAMMAD_DATA"
+          else
+            KV_TITLE="POMP_NET_MOHAMMAD_DATA_$WORKER_NAME"
+          fi
           if [ -z "$CF_KV_ID" ] && [ -f "$CF_STATE_FILE" ]; then
-            CF_KV_ID=$(node -e '
+            CF_KV_ID=$(WORKER_NAME="$WORKER_NAME" node -e '
               const fs=require("node:fs");
               const s=JSON.parse(fs.readFileSync(process.env.CF_STATE_FILE,"utf8"));
-              if (s.accountId === process.env.CF_ACCOUNT_ID && s.title === "POMP_NET_MOHAMMAD_DATA") process.stdout.write(s.namespaceId || "");
+              const savedWorker=s.workerName || "pomp-net-mohammad";
+              if (s.accountId === process.env.CF_ACCOUNT_ID && savedWorker === process.env.WORKER_NAME) process.stdout.write(s.namespaceId || "");
             ')
           fi
           if [ -n "$CF_KV_ID" ]; then
@@ -93,6 +102,7 @@ jobs:
             exit 0
           fi
           API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces"
+          export KV_TITLE
           RESPONSE=$(curl --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $CF_API_TOKEN" \
             "$API?per_page=100")
@@ -100,7 +110,7 @@ jobs:
             let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
               const x=JSON.parse(s);
               if(!x.success) process.exit(2);
-              const ns=(x.result||[]).find(n=>n.title==="POMP_NET_MOHAMMAD_DATA");
+              const ns=(x.result||[]).find(n=>n.title===process.env.KV_TITLE);
               if(ns?.id) process.stdout.write(ns.id);
             });')
           if [ -z "$KV_ID" ]; then
@@ -108,16 +118,16 @@ jobs:
               -X POST "$API" \
               -H "Authorization: Bearer $CF_API_TOKEN" \
               -H "Content-Type: application/json" \
-              --data '{"title":"POMP_NET_MOHAMMAD_DATA"}')
+              --data "$(node -e 'process.stdout.write(JSON.stringify({title:process.env.KV_TITLE}))')")
             KV_ID=$(printf '%s' "$CREATED" | node -e '
               let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
                 const x=JSON.parse(s);
                 if(!x.success || !x.result?.id) process.exit(2);
                 process.stdout.write(x.result.id);
               });')
-            echo "Created the persistent POMP_NET_MOHAMMAD_DATA namespace."
+            echo "Created the isolated KV namespace: $KV_TITLE."
           else
-            echo "Reusing the existing POMP_NET_MOHAMMAD_DATA namespace."
+            echo "Reusing the isolated KV namespace: $KV_TITLE."
           fi
           test -n "$KV_ID"
           echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
@@ -243,6 +253,7 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
+          WORKER_NAME: ${{ inputs.worker_name }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
@@ -250,7 +261,8 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const state = {
-            title: 'POMP_NET_MOHAMMAD_DATA',
+            title: process.env.WORKER_NAME === 'pomp-net-mohammad' ? 'POMP_NET_MOHAMMAD_DATA' : `POMP_NET_MOHAMMAD_DATA_${process.env.WORKER_NAME}`,
+            workerName: process.env.WORKER_NAME,
             accountId: process.env.CF_ACCOUNT_ID,
             namespaceId: process.env.CF_KV_ID
           };

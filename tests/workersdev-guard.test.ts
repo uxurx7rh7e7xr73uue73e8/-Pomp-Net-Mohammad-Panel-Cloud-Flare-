@@ -150,6 +150,17 @@ async function initGuardModules(mainDomain: string) {
 }
 
 describe('ensureWorkersDevDisabled', () => {
+    it('does not disable workers.dev when it is the active panel hostname', async () => {
+        const calls: CfCall[] = [];
+        stubCfApi({ scripts: ['pomp-net-mohammad'], enabled: { 'pomp-net-mohammad': true }, listOk: true, patchOk: true, calls });
+        const guard = await initGuardModules('pomp-net-mohammad.g7781222.workers.dev');
+
+        const res = await guard.ensureWorkersDevDisabled();
+        expect(res.ok).toBe(true);
+        expect(res.error).toContain('active panel hostname');
+        expect(calls).toHaveLength(0);
+    });
+
     it('disables an open workers.dev host and reports it', async () => {
         const calls: CfCall[] = [];
         stubCfApi({ scripts: ['flash-panel', 'flash-wizard'], enabled: { 'flash-panel': true, 'flash-wizard': false }, listOk: true, patchOk: true, calls });

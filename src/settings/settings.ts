@@ -108,6 +108,13 @@ export function _resetApiTokenCacheForTest(): void {
  * می‌شود تا هر فیچر CF-API توکن تازه را ببیند.
  */
 export async function loadApiToken(env: Env, _reloadAttempt = 0): Promise<void> {
+    // Prefer the encrypted Cloudflare Worker Secret; keep KV only as a legacy fallback.
+    const boundSecret = typeof env.CF_API_TOKEN === 'string' ? env.CF_API_TOKEN.trim() : '';
+    if (boundSecret) {
+        setRuntimeApiToken(boundSecret);
+        apiTokenCache = { expiresAt: Number.MAX_SAFE_INTEGER };
+        return;
+    }
     if (apiTokenCache && Date.now() < apiTokenCache.expiresAt) return;
 
     const generation = apiTokenGeneration;

@@ -119,11 +119,11 @@ describe('getClNormalConfig', () => {
         // گروه‌ها: Selector + گروه‌های Best-Ping خالی‌نشده
         const groupNames = config['proxy-groups'].map((g: any) => g.name);
         expect(groupNames[0]).toBe('✅ Selector');
-        expect(groupNames).toContain('⚡ Best Ping 🚀');
+        expect(groupNames).toContain('⚡ POMP NET MOHAMMAD • BEST PING 🚀');
 
         // Selector باید همه‌ی گروه‌ها + همه‌ی نودها را داشته باشد
         const selector = config['proxy-groups'][0];
-        expect(selector.proxies).toContain('⚡ Best Ping 🚀');
+        expect(selector.proxies).toContain('⚡ POMP NET MOHAMMAD • BEST PING 🚀');
 
         // قوانین: آخرین قانون MATCH به Selector
         const rules: string[] = config['rules'];

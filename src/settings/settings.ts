@@ -22,13 +22,12 @@ Object.assign(globalThis, {
     _TR_CAP_: atob('VHJvamFu'),
     _SS_: atob('c2hhZG93c29ja3M='),
     _V2_: atob('djJyYXk='),
-    // ---------- هویت Flash Panel ----------
-    _project_: 'Flash',
-    _project_SM_: 'flash',
-    _repo_: 'https://github.com/CheginiSoroush/flash-panel',
-    // فعلاً به repo خودمون اشاره می‌کنه — فاز ۳ که flash-wizard ساختیم آپدیتش می‌کنیم
-    _wizard_repo_: 'https://github.com/CheginiSoroush/flash-panel',
-    _website_: 'https://github.com/CheginiSoroush/flash-panel#readme',
+    // ---------- هویت رسمی POMP NET MOHAMMAD ----------
+    _project_: 'POMP NET MOHAMMAD',
+    _project_SM_: 'pomp-net-mohammad',
+    _repo_: 'https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-',
+    _wizard_repo_: 'https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-',
+    _website_: 'https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-#readme',
     // سرویس عمومی proxyIP — وابستگی خارجی (بعداً اختیاری تعویضش کن)
     _public_proxy_ip_: atob('YnBiLnlvdXNlZi5pc2VnYXJvLmNvbQ=='),
 });
@@ -225,7 +224,7 @@ export function getEffectiveProxyIPs(): string[] {
 
 export function init(request: Request, env: Env) {
     if (env.UUID || env.TR_PASS || typeof EMBEDED_SETTINGS === 'undefined') {
-        throw new Error(`Flash Panel is not configured — EMBEDED_SETTINGS is missing. See the <a href="${_repo_}#readme" target="_blank">installation guide</a>.`);
+        throw new Error(`POMP NET MOHAMMAD is not configured — EMBEDED_SETTINGS is missing. See the <a href="${_repo_}#readme" target="_blank">installation guide</a>.`);
     }
 
     const { pathname, origin, searchParams, hostname } = new URL(request.url);
@@ -259,7 +258,7 @@ export async function setSettings(env: Env) {
  */
 export function initForScheduled(env: Env): void {
     if (typeof EMBEDED_SETTINGS === 'undefined') {
-        throw new Error('Flash Panel is not configured — EMBEDED_SETTINGS is missing.');
+        throw new Error('POMP NET MOHAMMAD is not configured — EMBEDED_SETTINGS is missing.');
     }
 
     globalSettings = {

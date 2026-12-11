@@ -251,17 +251,21 @@ The one-click **Update panel** button fetches the latest `worker.js` and redeplo
 
 ## 🚀 Deploy
 
-### Deploy from GitHub Actions
+### Deploy your own copy with GitHub Actions
 
-1. Add one repository secret named `CLOUDFLARE_API_TOKEN`.
-2. Grant the token `Workers Scripts:Edit` and `Workers KV Storage:Edit`.
-3. Open [GitHub Actions → Deploy POMP NET MOHAMMAD](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml) and select **Run workflow**.
-4. Enter your Cloudflare Account ID and Worker name.
+Each person can deploy an independent copy to their own Cloudflare account. **Fork this repository first** so each deployer can keep their Cloudflare API token in their own private GitHub Actions secret.
 
-The workflow discovers the account's workers.dev subdomain, creates or reuses the persistent KV namespace, generates a unique private panel identity, builds and deploys the Worker, smoke-tests the public login endpoint, and saves the KV namespace ID back to this repository. The API token is not embedded in the Worker bundle; it is stored in the install's private KV namespace.
+1. Click **Fork** at the top of this repository and create a fork under your GitHub account.
+2. In your fork, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Create a secret named exactly `CLOUDFLARE_API_TOKEN`. Use a Cloudflare API token scoped to your account with **Account → Workers Scripts: Edit** and **Account → Workers KV Storage: Edit**.
+4. In your fork, open **Actions → Deploy POMP NET MOHAMMAD to Cloudflare → Run workflow**.
+5. Enter your 32-character Cloudflare Account ID and a unique Worker name, then start the workflow.
 
-> This workflow currently deploys to workers.dev for initial setup and verification. Keep the private login URL/path confidential; attach a custom Cloudflare domain for production use.
+The workflow reads the token only from the GitHub secret, finds or creates the install's KV namespace, stores the token there under the private `cfApiToken` key, validates/builds the project, deploys the Worker, and checks the public login page. The token is not injected into the Worker bundle or browser code.
 
+If the workflow cannot save the KV namespace ID to your fork, enable **Settings → Actions → General → Workflow permissions → Read and write permissions**.
+
+**Important:** Forks do not inherit the original repository's secrets. Every deployer must use their own fork, secret, Cloudflare account ID, and Worker name. Cloudflare free-plan quotas and limits still apply. Re-running deployment on an existing Worker can rotate its private login path and generated connection credentials; do not re-run it casually, because previous links/configs may need to be replaced.
 
 ### 🪄 Flash Wizard — 60 seconds, no CLI
 

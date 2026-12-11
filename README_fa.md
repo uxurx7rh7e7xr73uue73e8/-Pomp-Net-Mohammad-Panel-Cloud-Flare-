@@ -355,7 +355,7 @@ Object.assign(globalThis, { EMBEDED_SETTINGS: {
 
 ## 👤 سازنده
 
-POMP NET MOHAMMAD ساخته، متعلق به و نگهداری‌شده توسط [CheginiSoroush](https://github.com/CheginiSoroush) است.
+سورس اصلی Flash Panel ساخته، متعلق به و نگهداری‌شده توسط [CheginiSoroush](https://github.com/CheginiSoroush) است.
 
 <div align="center">
 

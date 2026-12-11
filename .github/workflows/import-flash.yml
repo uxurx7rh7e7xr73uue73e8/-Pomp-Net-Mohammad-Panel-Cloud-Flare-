@@ -1,0 +1,34 @@
+name: Import Flash Panel source
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-flash.yml
+permissions:
+  contents: write
+jobs:
+  import-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout destination
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Clone the exact upstream source
+        run: |
+          git clone --depth 1 --branch main https://github.com/uxurx7rh7e7xr73uue73e8/flash-panel.git /tmp/flash-panel
+      - name: Install dependencies and verify source
+        working-directory: /tmp/flash-panel
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+      - name: Copy complete source tree into destination
+        run: |
+          rsync -a --delete --exclude='.git' /tmp/flash-panel/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import complete Flash Panel source with verified upstream baseline [skip ci]"
+          git push origin HEAD:main

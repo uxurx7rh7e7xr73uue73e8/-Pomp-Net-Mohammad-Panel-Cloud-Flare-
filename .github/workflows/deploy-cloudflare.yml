@@ -15,7 +15,7 @@ on:
       deploy_mode:
         description: Fast uses a prebuilt artifact for this exact commit; Full rebuilds and tests now.
         required: true
-        default: fast
+        default: full
         type: choice
         options:
           - fast
@@ -34,7 +34,7 @@ jobs:
       - name: Checkout verified commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.sha }}
 
       - name: Validate Cloudflare deploy credentials
         env:

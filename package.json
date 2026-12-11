@@ -1,29 +1,32 @@
 {
-    "name": "pomp-net-mohammad-panel",
-    "version": "0.8.67",
-    "author": "CheginiSoroush <lmsoroush@proton.me>",
-    "homepage": "https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-",
-    "license": "GPL-3.0",
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "check": "tsc --noEmit",
-        "build": "node scripts/build.js",
-        "test": "vitest run"
-    },
-    "devDependencies": {
-        "@cloudflare/workers-types": "^4.20260603.1",
-        "@types/node": "^25.9.1",
-        "esbuild": "^0.28.0",
-        "glob": "^13.0.6",
-        "html-minifier": "^4.0.0",
-        "terser": "^5.48.0",
-        "typescript": "^6.0.3",
-        "vite": "^8.3.0",
-        "vitest": "^5.0.0",
-        "wrangler": "^4.136.3"
-    },
-    "dependencies": {
-        "qrcode-generator": "^2.0.4"
-    }
+  "name": "pomp-net-mohammad-panel",
+  "version": "0.8.67",
+  "author": "CheginiSoroush <lmsoroush@proton.me>",
+  "homepage": "https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-",
+  "license": "GPL-3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "node scripts/build.js",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260603.1",
+    "@types/node": "^25.9.1",
+    "esbuild": "^0.28.0",
+    "glob": "^13.0.6",
+    "html-minifier": "^4.0.0",
+    "terser": "^5.48.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.0",
+    "wrangler": "^4.136.3"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "overrides": {
+    "esbuild": "0.28.2"
+  }
 }

@@ -1,5 +1,5 @@
 {
-    "name": "flash-panel",
+    "name": "pomp-net-mohammad",
     "main": "dist/worker.js",
     "account_id": "YOUR_ACCOUNT_ID",
     "compatibility_date": "2026-10-25",
@@ -15,7 +15,7 @@
     // تا اصلاح سمت کلادفلر، route ساده الگوی پایدار است. wrangler با هر deploy
     // اطمینان می‌دهد route وجود دارد (idempotent) — پرمیشن لازم: Workers Routes Write.
     "routes": [
-        { "pattern": "v1.imsoroush.top/*", "zone_name": "imsoroush.top" }
+        { "pattern": "YOUR_DOMAIN/*", "zone_name": "YOUR_ZONE" }
     ],
     // موتور اتوماسیون — هر یک ساعت (بهینه‌سازی v0.8.16: نصف‌شدن کران‌های روزانه
     // ۴۸→۲۴ — برای پنل تک‌کاربر کاملاً کافی است):

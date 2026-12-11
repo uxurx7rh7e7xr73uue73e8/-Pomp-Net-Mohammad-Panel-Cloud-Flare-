@@ -20,17 +20,51 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - name: Validate deployment secrets
+      - name: Validate account credentials and panel identity
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_KV_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID || secrets.CLOUDFLARE_KV_ID }}
           PANEL_EMBED_JSON: ${{ secrets.PANEL_EMBED_JSON }}
         run: |
           test -n "$CF_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           test -n "$CF_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
-          test -n "$CF_KV_ID" || { echo "::error::Missing CLOUDFLARE_KV_NAMESPACE_ID (or legacy CLOUDFLARE_KV_ID) secret; use the existing KV namespace to preserve panel data"; exit 1; }
-          test -n "$PANEL_EMBED_JSON" || { echo "::error::Missing PANEL_EMBED_JSON secret; refusing to overwrite the live panel with default identity/settings"; exit 1; }
+          test -n "$PANEL_EMBED_JSON" || { echo "::error::Missing PANEL_EMBED_JSON secret; refusing to deploy an unconfigured panel"; exit 1; }
+      - name: Find or create the account's persistent KV namespace
+        id: kv
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_KV_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID || secrets.CLOUDFLARE_KV_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "$CF_KV_ID" ]; then
+            echo "id=$CF_KV_ID" >> "$GITHUB_OUTPUT"
+            echo "Using the explicitly configured existing KV namespace."
+            exit 0
+          fi
+          API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces"
+          RESPONSE=$(curl --fail-with-body --silent --show-error             -H "Authorization: Bearer $CF_API_TOKEN"             "$API?per_page=100")
+          KV_ID=$(printf '%s' "$RESPONSE" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              if(!x.success) process.exit(2);
+              const ns=(x.result||[]).find(n=>n.title==="POMP_NET_MOHAMMAD_DATA");
+              if(ns?.id) process.stdout.write(ns.id);
+            });')
+          if [ -z "$KV_ID" ]; then
+            CREATED=$(curl --fail-with-body --silent --show-error               -X POST "$API"               -H "Authorization: Bearer $CF_API_TOKEN"               -H "Content-Type: application/json"               --data '{"title":"POMP_NET_MOHAMMAD_DATA"}')
+            KV_ID=$(printf '%s' "$CREATED" | node -e '
+              let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+                const x=JSON.parse(s);
+                if(!x.success || !x.result?.id) process.exit(2);
+                process.stdout.write(x.result.id);
+              });')
+            echo "Created the persistent POMP_NET_MOHAMMAD_DATA namespace."
+          else
+            echo "Reusing the existing POMP_NET_MOHAMMAD_DATA namespace."
+          fi
+          test -n "$KV_ID"
+          echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -44,29 +78,28 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
-      - name: Inject existing panel identity safely
+      - name: Inject this install's private panel identity
         env:
           PANEL_EMBED_JSON: ${{ secrets.PANEL_EMBED_JSON }}
         run: node deploy/inject-embed.mjs
       - name: Create account-specific Wrangler config
         env:
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_KV_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID || secrets.CLOUDFLARE_KV_ID }}
+          CF_KV_ID: ${{ steps.kv.outputs.id }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           let config = fs.readFileSync('wrangler.jsonc.example', 'utf8');
           config = config.replaceAll('"YOUR_ACCOUNT_ID"', JSON.stringify(process.env.CF_ACCOUNT_ID));
           config = config.replaceAll('"YOUR_KV_NAMESPACE_ID"', JSON.stringify(process.env.CF_KV_ID));
-          config = config.replace('"name": "flash-panel"', '"name": "pomp-net-mohammad"');
           config = config.replace('"workers_dev": false', '"workers_dev": true');
-          config = config.replace(/"routes"\s*:\s*\[\s*\{[^}]*\}\s*\],?\s*/s, '');
+          config = config.replace(/"routes"\\s*:\\s*\\[[\\s\\S]*?\\],?\\s*/m, '');
           if (config.includes('YOUR_ACCOUNT_ID') || config.includes('YOUR_KV_NAMESPACE_ID') || config.includes('YOUR_DOMAIN') || config.includes('YOUR_ZONE')) {
             throw new Error('Unresolved Cloudflare placeholders remain in Wrangler config');
           }
           fs.writeFileSync('wrangler.jsonc', config);
           NODE
-      - name: Deploy Worker with preserved panel identity
+      - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy dist/worker-deploy.js --config wrangler.jsonc

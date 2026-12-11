@@ -13,9 +13,13 @@
 
 <div align="center">
 
-[![🍴 فورک و ساخت نسخه شخصی](https://img.shields.io/badge/🍴_FORK-ساخت_نسخه_شخصی-7c3aed?style=for-the-badge)](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/fork) [![🚀 راهنمای دیپلوی](https://img.shields.io/badge/🚀_DEPLOY-راهنمای_انتشار-16a34a?style=for-the-badge)](#-نصب)
+<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml" style="display:inline-block;padding:22px 34px;background:linear-gradient(110deg,#6d28d9,#9333ea,#4f46e5);color:#fff;border-radius:16px;font-size:22px;font-weight:900;text-decoration:none;">🚀 ساخت و Deploy واقعی Worker — شروع نصب</a>
 
-**پس از Fork:** در مخزن خودتان وارد `Actions` شوید و Workflow با نام `Deploy POMP NET MOHAMMAD to Cloudflare` را اجرا کنید. دکمه Deploy فقط پس از ثبت Secret در فورک خودتان قابل استفاده است.
+[![🍴 فورک و ساخت نسخه شخصی](https://img.shields.io/badge/🍴_FORK-ساخت_نسخه_شخصی-7c3aed?style=for-the-badge)](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/fork)
+
+**روش اجرا:** ابتدا مخزن را Fork کن؛ سپس در مخزن خودت از مسیر `Settings → Secrets and variables → Actions`، مقدار `CLOUDFLARE_API_TOKEN` را به‌عنوان Secret ثبت کن. بعد دکمهٔ بزرگ بالا را بزن، `Run workflow` را انتخاب کن و Account ID خودت را وارد کن. پس از ساخت Worker، Workflow آن را Deploy می‌کند و آدرس ورود پنل را فقط پس از پاسخ موفق بررسی سلامت در گزارش همان اجرا نمایش می‌دهد.
+
+**نکتهٔ مهم:** این دکمه صفحهٔ اجرای GitHub Actions را باز می‌کند؛ به‌تنهایی OAuth یا صدور خودکار توکن انجام نمی‌دهد. تا وقتی Secret و Account ID تنظیم نشده باشند، Deploy شروع موفقی نخواهد داشت.
 
 </div>
 

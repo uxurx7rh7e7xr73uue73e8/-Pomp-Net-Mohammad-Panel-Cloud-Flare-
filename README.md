@@ -251,6 +251,18 @@ The one-click **Update panel** button fetches the latest `worker.js` and redeplo
 
 ## 🚀 Deploy
 
+### Deploy from GitHub Actions
+
+1. Add one repository secret named `CLOUDFLARE_API_TOKEN`.
+2. Grant the token `Workers Scripts:Edit` and `Workers KV Storage:Edit`.
+3. Open [GitHub Actions → Deploy POMP NET MOHAMMAD](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml) and select **Run workflow**.
+4. Enter your Cloudflare Account ID and Worker name.
+
+The workflow discovers the account's workers.dev subdomain, creates or reuses the persistent KV namespace, generates a unique private panel identity, builds and deploys the Worker, smoke-tests the public login endpoint, and saves the KV namespace ID back to this repository. The API token is not embedded in the Worker bundle; it is stored in the install's private KV namespace.
+
+> This workflow currently deploys to workers.dev for initial setup and verification. Keep the private login URL/path confidential; attach a custom Cloudflare domain for production use.
+
+
 ### 🪄 Flash Wizard — 60 seconds, no CLI
 
 **[→ Get Flash Wizard — deploy it yourself](https://github.com/CheginiSoroush/flash-wizard)**

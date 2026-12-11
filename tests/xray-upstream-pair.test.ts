@@ -177,7 +177,7 @@ describe('xray upstream pair — collision-free generation (v0.8.52)', () => {
         });
 
         const configs = await normalConfigs();
-        const bestPing = configs.find(c => c.remarks.includes('Best Ping'));
+        const bestPing = configs.find(c => c.remarks.toLowerCase().includes('best ping'));
         expect(bestPing).toBeDefined();
 
         // کد قدیمی: totalHosts قبل از unshift کپی می‌شد → full:upstream.example.com

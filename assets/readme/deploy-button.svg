@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="132" viewBox="0 0 900 132" role="img" aria-labelledby="title desc">
+  <title id="title">Deploy POMP NET MOHAMMAD Worker</title>
+  <desc id="desc">Open GitHub Actions to create and deploy your Cloudflare Worker.</desc>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d28d9"/>
+      <stop offset=".52" stop-color="#9333ea"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <filter id="s" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <rect x="12" y="16" width="876" height="100" rx="22" fill="#9333ea" opacity=".32" filter="url(#s)"/>
+  <rect x="5" y="5" width="890" height="112" rx="20" fill="url(#g)" stroke="#c4b5fd" stroke-opacity=".7" stroke-width="2"/>
+  <path d="M34 22h832" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="65" cy="61" r="25" fill="#fff" fill-opacity=".14"/>
+  <path d="M58 48v26l22-13z" fill="#fff"/>
+  <text x="485" y="57" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="29" font-weight="700">🚀 CREATE &amp; DEPLOY WORKER</text>
+  <text x="485" y="86" text-anchor="middle" fill="#ede9fe" font-family="Arial,sans-serif" font-size="17">POMP NET MOHAMMAD · OPEN GITHUB ACTIONS</text>
+</svg>

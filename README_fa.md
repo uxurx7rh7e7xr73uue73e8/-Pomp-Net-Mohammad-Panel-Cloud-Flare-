@@ -13,7 +13,7 @@
 
 <div align="center">
 
-<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml" style="display:inline-block;padding:22px 34px;background:linear-gradient(110deg,#6d28d9,#9333ea,#4f46e5);color:#fff;border-radius:16px;font-size:22px;font-weight:900;text-decoration:none;">🚀 ساخت و Deploy واقعی Worker — شروع نصب</a>
+<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/actions/workflows/deploy-cloudflare.yml"><img src="assets/readme/deploy-button.svg" alt="🚀 Deploy POMP NET MOHAMMAD Worker" width="100%" /></a>
 
 [![🍴 فورک و ساخت نسخه شخصی](https://img.shields.io/badge/🍴_FORK-ساخت_نسخه_شخصی-7c3aed?style=for-the-badge)](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/fork)
 

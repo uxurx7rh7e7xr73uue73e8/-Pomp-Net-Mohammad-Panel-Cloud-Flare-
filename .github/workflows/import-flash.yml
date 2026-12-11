@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/workflows/import-flash.yml
+      - .github/workflows/**
 permissions:
   contents: write
 jobs:

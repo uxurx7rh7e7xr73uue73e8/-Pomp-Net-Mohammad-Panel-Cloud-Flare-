@@ -240,6 +240,23 @@ jobs:
           echo "::error::Worker deployment completed, but the public login endpoint did not return the expected HTML."
           exit 1
 
+      - name: Publish verified panel link in the run summary
+        env:
+          PANEL_HOSTNAME: ${{ steps.identity.outputs.hostname }}
+          PANEL_SECURE_PATH: ${{ steps.identity.outputs.secure_path }}
+        run: |
+          set -euo pipefail
+          PANEL_URL="https://$PANEL_HOSTNAME/$PANEL_SECURE_PATH/login"
+          {
+            echo "## 🚀 POMP NET MOHAMMAD — Worker deployed"
+            echo
+            echo "**Panel login:** [$PANEL_URL]($PANEL_URL)"
+            echo
+            echo "The workflow received HTTP 200 and verified an HTML login page before publishing this link."
+            echo
+            echo "> Keep this private login URL confidential."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Save this install's KV ID in the deployer's GitHub repository
         env:
           CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}

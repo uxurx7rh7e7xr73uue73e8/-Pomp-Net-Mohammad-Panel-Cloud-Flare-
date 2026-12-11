@@ -19,7 +19,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Regenerate lockfile from the authoritative package manifest
-        run: npm install --package-lock-only --ignore-scripts --legacy-peer-deps
+        run: npm install --package-lock-only --ignore-scripts --legacy-peer-deps --no-audit --no-fund
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps

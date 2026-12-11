@@ -1103,9 +1103,9 @@ function randPath() {
 }
 
 async function updatePanel(btn) {
-    const confirm = await notify('confirm', 'Update Flash Panel', [
-        `Flash Panel version ${globalThis.latestVersion} is now available!`,
-        `Please read <a href='https://github.com/CheginiSoroush/flash-panel/releases/latest' target='_blank' rel='noopener noreferrer'>Release notes</a> carefully before updating.`,
+    const confirm = await notify('confirm', 'به‌روزرسانی POMP NET MOHAMMAD', [
+        `نسخه POMP NET MOHAMMAD ${globalThis.latestVersion} is now available!`,
+        `Please read <a href='https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/releases/latest' target='_blank' rel='noopener noreferrer'>Release notes</a> carefully before updating.`,
         'Are you sure?'
     ]);
 
@@ -1124,14 +1124,14 @@ async function updatePanel(btn) {
         .catch(error => {
             // دلیل واقعی خطا نمایش داده می‌شود (403 گیت‌هاب / دسترسی توکن / آینه‌ها) — نه فقط «try again»
             const reason = String(error?.message || 'Unknown error').replace(/\s+/g, ' ').slice(0, 160);
-            notify('error', 'Update panel', ['Failed to update your Flash Panel.', reason]);
+            notify('error', 'Update panel', ['Failed to update POMP NET MOHAMMAD.', reason]);
             console.error('Update panel error:', error)
         })
         .finally(() => stopWaiting(icons));
 }
 
 async function deletePanel(btn) {
-    const confirm = await notify('confirm', 'Delete Flash Panel', [
+    const confirm = await notify('confirm', 'حذف POMP NET MOHAMMAD', [
         'This will permanently delete your panel from your Cloudflare account',
         'Are you sure?'
     ]);
@@ -1146,7 +1146,7 @@ async function deletePanel(btn) {
             notify('success', 'Delete panel', ['Your panel deleted successfully!']);
         })
         .catch(error => {
-            notify('error', 'Delete panel', ['Failed to delete your Flash Panel, please try again.']);
+            notify('error', 'Delete panel', ['Failed to delete POMP NET MOHAMMAD, please try again.']);
             console.error('Delete panel error:', error)
         })
         .finally(() => stopWaiting(icons));
@@ -1370,7 +1370,7 @@ function renderSubscriptions(subscriptions) {
     for (const [type, { label, categories }] of Object.entries(subscriptions)) {
         const help = elm('a', {
             className: 'help-icon',
-            href: `https://github.com/CheginiSoroush/flash-panel#readme`,
+            href: `https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-#readme`,
             target: '_blank',
             title: 'Help'
         }, createIcon('info'));
@@ -2051,7 +2051,7 @@ function renderUsageHistory(days, quotaDaily) {
                 rx: 1.5, class: 'chart-bar-worker'
             });
 
-            const dateLabel = `${day.date} — Total: ${day.total.toLocaleString('en-US')} (${day.samples} sample${day.samples > 1 ? 's' : ''}) · Flash: ${day.worker.toLocaleString('en-US')}`;
+            const dateLabel = `${day.date} — Total: ${day.total.toLocaleString('en-US')} (${day.samples} sample${day.samples > 1 ? 's' : ''}) · POMP NET: ${day.worker.toLocaleString('en-US')}`;
             for (const bar of [totalBar, workerBar]) {
                 bar.addEventListener('mouseenter', () => chartTooltip(bar, dateLabel));
                 bar.addEventListener('mouseleave', hideChartTooltip);

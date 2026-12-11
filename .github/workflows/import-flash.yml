@@ -1,4 +1,4 @@
-name: Import Flash Panel source
+name: Import Flash source and verify
 on:
   push:
     branches: [main]
@@ -9,26 +9,37 @@ permissions:
 jobs:
   import-and-verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout destination
         uses: actions/checkout@v4
         with:
-          persist-credentials: true
-      - name: Clone the exact upstream source
-        run: |
-          git clone --depth 1 --branch main https://github.com/uxurx7rh7e7xr73uue73e8/flash-panel.git /tmp/flash-panel
-      - name: Install dependencies and verify source
+          fetch-depth: 0
+      - name: Clone source repository
+        run: git clone --depth 1 --branch main https://github.com/uxurx7rh7e7xr73uue73e8/flash-panel.git /tmp/flash-panel
+      - name: Install dependencies
         working-directory: /tmp/flash-panel
+        run: npm ci
+      - name: TypeScript validation
+        working-directory: /tmp/flash-panel
+        run: npm run check
+      - name: Run automated tests
+        working-directory: /tmp/flash-panel
+        run: npm test
+      - name: Production build
+        working-directory: /tmp/flash-panel
+        run: npm run build
+      - name: Copy full source while preserving this importer
+        shell: bash
         run: |
-          npm ci
-          npm run check
-          npm test
-          npm run build
-      - name: Copy complete source tree into destination
-        run: |
-          rsync -a --delete --exclude='.git' /tmp/flash-panel/ ./
+          set -euo pipefail
+          tar -C /tmp/flash-panel --exclude='./.git' --exclude='./.github/workflows/import-flash.yml' -cf - . | tar -C "$GITHUB_WORKSPACE" -xf -
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Import complete Flash Panel source with verified upstream baseline [skip ci]"
-          git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Import complete verified Flash Panel source [skip ci]"
+            git push origin HEAD:main
+          fi

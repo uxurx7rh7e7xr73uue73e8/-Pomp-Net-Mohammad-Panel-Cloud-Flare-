@@ -74,32 +74,6 @@ jobs:
           fi
           test -n "$KV_ID"
           echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
-      - name: Save this install's KV ID in the deployer's GitHub repository
-        env:
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CF_KV_ID: ${{ steps.kv.outputs.id }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          mkdir -p .cloudflare
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const state = {
-            title: 'POMP_NET_MOHAMMAD_DATA',
-            accountId: process.env.CF_ACCOUNT_ID,
-            namespaceId: process.env.CF_KV_ID
-          };
-          fs.writeFileSync('.cloudflare/kv-namespace.json', JSON.stringify(state, null, 2) + '\\n');
-          NODE
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .cloudflare/kv-namespace.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Save this install's Cloudflare KV namespace ID"
-            git push origin "HEAD:$DEFAULT_BRANCH"
-          else
-            echo "KV namespace ID is already saved in this repository."
-          fi
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -138,3 +112,29 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy dist/worker-deploy.js --config wrangler.jsonc
+      - name: Save this install's KV ID in the deployer's GitHub repository
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_KV_ID: ${{ steps.kv.outputs.id }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cloudflare
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const state = {
+            title: 'POMP_NET_MOHAMMAD_DATA',
+            accountId: process.env.CF_ACCOUNT_ID,
+            namespaceId: process.env.CF_KV_ID
+          };
+          fs.writeFileSync('.cloudflare/kv-namespace.json', JSON.stringify(state, null, 2));
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .cloudflare/kv-namespace.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Save this install's Cloudflare KV namespace ID"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          else
+            echo "KV namespace ID is already saved in this repository."
+          fi

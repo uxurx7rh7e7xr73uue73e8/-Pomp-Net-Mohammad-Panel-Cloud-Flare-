@@ -386,7 +386,7 @@ async function exportSettingsBackup(request: Request, env: Env): Promise<Respons
         return new Response(JSON.stringify(backup, null, 2), {
             headers: {
                 'Content-Type': 'application/json',
-                'Content-Disposition': `attachment; filename="flash-panel-backup-${date}.json"`,
+                'Content-Disposition': `attachment; filename="pomp-net-mohammad-backup-${date}.json"`,
                 'Cache-Control': 'no-store'
             }
         });
@@ -413,7 +413,7 @@ async function importSettingsBackup(request: Request, env: Env): Promise<Respons
     try {
         const parsed = parseSettingsBackup(await parseJsonBody(request));
         if (!parsed) {
-            return respond(false, HttpStatus.BAD_REQUEST, 'Invalid backup file — expected a Flash Panel settings export.');
+            return respond(false, HttpStatus.BAD_REQUEST, 'Invalid backup file — expected a POMP NET MOHAMMAD settings export.');
         }
 
         const { settings: currentSettings, telegramBot: currentBot } = await getDataset(env);
@@ -608,7 +608,7 @@ async function setupTotp(request: Request, env: Env): Promise<Response> {
     try {
         const secret = generateTotpSecret();
         const { accEmail, hostname } = getGlobals();
-        const otpauthUri = buildOtpAuthUri(secret, accEmail || hostname || 'admin', 'Flash Panel');
+        const otpauthUri = buildOtpAuthUri(secret, accEmail || hostname || 'admin', 'POMP NET MOHAMMAD');
 
         // secret تا زمان تأیید اولین کد، «در انتظار» می‌مونه — 2FA هنوز فعال نیست
         await env.kv.put('totpPendingSecret', secret);

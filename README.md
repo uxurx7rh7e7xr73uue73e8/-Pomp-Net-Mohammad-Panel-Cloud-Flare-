@@ -11,6 +11,14 @@
 
 [🇮🇷 فارسی](README_fa.md) · [📖 Documentation](#-documentation) · [⬆ Deploy](#-deploy) · [Repository](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-)
 
+<div align="center">
+
+[![🍴 Fork your own copy](https://img.shields.io/badge/🍴_FORK-Create_your_copy-7c3aed?style=for-the-badge)](https://github.com/uxurx7rh7e7xr73uue73e8/-Pomp-Net-Mohammad-Panel-Cloud-Flare-/fork) [![🚀 Deployment guide](https://img.shields.io/badge/🚀_DEPLOY-Deployment_guide-16a34a?style=for-the-badge)](#-deploy)
+
+**After forking:** Open `Actions` in your own repository and run `Deploy POMP NET MOHAMMAD to Cloudflare`. The deploy workflow becomes usable after you add the secret to your fork.
+
+</div>
+
 </div>
 
 

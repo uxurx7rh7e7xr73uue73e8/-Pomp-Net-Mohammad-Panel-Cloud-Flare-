@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Flash Panel v__VERSION__</title>
+    <link id="favicon" rel="icon" type="image/x-icon" href="data:image/x-icon;base64,__ICON__">
+    <style>/* CSS_PLACEHOLDER */</style>
+<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,__ICON__" /></head>
+
+<body>
+    <div class="header">
+        <img id="header-logo" src="data:image/x-icon;base64,__ICON__" alt="Flash Logo" width="48" height="48">
+        <h1>
+            Flash Panel
+            <span class="panel-version">
+                v__VERSION__
+            </span>
+        </h1>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="geo-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Proxy IP</th>
+                    <th>Health rate</th>
+                    <th>TCP Latency (ms)</th>
+                    <th>Country</th>
+                    <th>City</th>
+                    <th>ISP</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="5">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="auto-toolbar">
+        <button id="testAllBtn" class="auto-btn test" type="button" title="Test every configured Proxy IP at once (2 attempts, concurrency-limited)">
+            <span class="material-symbols-rounded">bolt</span>
+            Test all
+        </button>
+        <button id="applyBestBtn" class="auto-btn apply" type="button" title="Test all, pick the fastest healthy IP and redeploy the worker with it">
+            <span class="material-symbols-rounded">task_alt</span>
+            Auto-apply best
+        </button>
+        <span id="autoStatus" class="auto-status" role="status" aria-live="polite"></span>
+    </div>
+
+    <div id="testResults" class="auto-results" hidden>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Target</th>
+                    <th>Health</th>
+                    <th>Avg latency</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        import { polyfillCountryFlagEmojis } from "https://cdn.skypack.dev/country-flag-emoji-polyfill";
+        polyfillCountryFlagEmojis();
+    </script>
+    <script>/* JS_PLACEHOLDER */</script>
+</body>
+
+</html>

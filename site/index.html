@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="meta.title">Flash Panel — Serverless Proxy Panel for Cloudflare Workers</title>
+<meta name="description" data-i18n-attr="content:meta.desc" content="They said you need a VPS. You don't. Flash Panel runs a full VLESS &amp; Trojan proxy platform on a free Cloudflare Workers account — rebuilt protocol core, self-tuning edge telemetry, censorship-proof self-update, unkillable Telegram bot — 497 tests, field-verified with real traffic.">
+<meta property="og:title" content="⚡ Flash Panel">
+<meta property="og:description" content="They said you need a VPS. You don't. Flash Panel on free Cloudflare Workers — rebuilt protocol core, self-tuning telemetry, censorship-proof updates, 497 tests, field-verified.">
+<meta property="og:image" content="assets/panel-dashboard.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fbbf24'/%3E%3Cstop offset='1' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='%2309090b'/%3E%3Cpath d='M13.5 3 6 13.5h4.5L10 21l7.5-10.5H13L13.5 3z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --z0:#09090b; --z1:#111113; --z2:#18181b; --z3:#1f1f23;
+    --amber:#f59e0b; --amber-soft:#fbbf24; --amber-deep:#d97706; --orange:#f97316;
+    --text-1:#fafafa; --text-2:#a1a1aa; --text-3:#71717a;
+    --border:#27272a; --border-soft:#202024;
+    --green:#34d390; --red:#fb7185;
+    --card:rgba(24,24,27,.62); --card-solid:#131316;
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    font-family:'Inter','Vazirmatn',system-ui,sans-serif;
+    background:var(--z0);color:var(--text-1);
+    min-height:100vh;overflow-x:hidden;line-height:1.6;
+  }
+  [dir="rtl"] body{font-family:'Vazirmatn','Inter',system-ui,sans-serif}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(64rem 30rem at 85% -12%, rgba(245,158,11,.09), transparent 60%),
+      radial-gradient(50rem 26rem at -12% 22%, rgba(249,115,22,.06), transparent 55%),
+      linear-gradient(165deg,#0c0c0e 0%,#09090b 55%,#101013 130%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;opacity:.4;pointer-events:none;
+    background-image:radial-gradient(rgba(245,158,11,.10) 1px,transparent 1.4px);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(70rem 40rem at 50% 0%,#000 30%,transparent 75%);
+            mask-image:radial-gradient(70rem 40rem at 50% 0%,#000 30%,transparent 75%);
+  }
+  a{color:var(--amber-soft);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---------- header ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(9,9,11,.82);border-bottom:1px solid var(--border-soft);
+  }
+  .header-in{display:flex;align-items:center;gap:18px;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text-1);letter-spacing:.2px}
+  .logo svg{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(245,158,11,.45))}
+  .logo .beta{font-size:.62rem;font-weight:700;color:var(--amber-soft);border:1px solid rgba(245,158,11,.4);border-radius:99px;padding:1px 8px;background:rgba(245,158,11,.12)}
+  .nav{display:flex;gap:4px;margin-inline-start:12px}
+  .nav a{color:var(--text-2);font-size:.9rem;font-weight:500;padding:7px 13px;border-radius:10px;transition:.18s}
+  .nav a:hover{color:var(--amber-soft);background:rgba(245,158,11,.10)}
+  .spacer{flex:1}
+  .lang-switch{
+    display:flex;align-items:center;background:rgba(9,9,11,.85);
+    border:1px solid var(--border);border-radius:99px;padding:3px;gap:2px;cursor:pointer;user-select:none;
+  }
+  .lang-switch button{
+    all:unset;font-family:inherit;font-size:.8rem;font-weight:700;color:var(--text-3);
+    padding:5px 13px;border-radius:99px;cursor:pointer;transition:.18s;
+  }
+  .lang-switch button.active{background:linear-gradient(135deg,rgba(245,158,11,.28),rgba(234,88,12,.18));color:var(--amber-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 8px rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35)}
+  .lang-switch button:not(.active):hover{color:var(--text-2)}
+  .gh-btn{
+    display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--text-1);
+    background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:11px;padding:8px 14px;transition:.18s;
+  }
+  .gh-btn:hover{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.10);transform:translateY(-1px)}
+  .gh-btn svg{width:17px;height:17px;fill:currentColor}
+
+  /* ---------- hero ---------- */
+  .hero{padding:88px 0 60px;text-align:center;position:relative}
+  .release-badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:#fde68a;
+    background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:99px;
+    padding:6px 16px;margin-bottom:26px;transition:.18s;
+  }
+  .release-badge:hover{background:rgba(245,158,11,.2);transform:translateY(-1px)}
+  .release-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.2);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(52,211,153,.2)}50%{box-shadow:0 0 0 6px rgba(52,211,153,.06)}}
+  h1.title{
+    font-size:clamp(2.2rem,6vw,3.9rem);font-weight:800;line-height:1.18;letter-spacing:-.5px;
+    margin-bottom:22px;
+  }
+  [dir="rtl"] h1.title{letter-spacing:0}
+  h1.title .grad{
+    background:linear-gradient(92deg,#fde68a 0%,#f59e0b 45%,#f97316 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .tagline{font-size:clamp(1rem,2.2vw,1.22rem);color:var(--text-2);max-width:760px;margin:0 auto 34px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:54px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:.98rem;
+    border-radius:13px;padding:13px 26px;transition:.2s;cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#f59e0b,#ea580c);color:#1c1004;
+    box-shadow:0 8px 26px rgba(234,88,12,.32),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(234,88,12,.42)}
+  .btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-1)}
+  .btn-ghost:hover{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.10);transform:translateY(-2px)}
+  .stats-row{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:14px;max-width:1020px;margin:0 auto;
+  }
+  .stat{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:18px 10px;backdrop-filter:blur(8px);transition:.2s;
+  }
+  .stat:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.45)}
+  .stat b{display:block;font-size:1.45rem;font-weight:800;color:var(--amber-soft);letter-spacing:-.4px}
+  .stat span{font-size:.78rem;color:var(--text-3);font-weight:500}
+
+  /* ---------- timeline (recently engineered) ---------- */
+  .tl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .tl-card{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:14px;
+    padding:16px 14px;backdrop-filter:blur(8px);transition:.2s;position:relative;
+  }
+  .tl-card:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.4)}
+  .tl-card .chip{
+    display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.4px;color:var(--z0);
+    background:linear-gradient(135deg,var(--amber-soft),var(--amber-deep));
+    border-radius:7px;padding:2px 8px;margin-bottom:10px;
+  }
+  .tl-card h3{font-size:.9rem;font-weight:700;margin-bottom:6px;line-height:1.35}
+  .tl-card p{font-size:.76rem;color:var(--text-3);line-height:1.55}
+  .verified{
+    margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;
+    background:linear-gradient(90deg,rgba(52,211,153,.08),rgba(245,158,11,.08));
+    border:1px solid rgba(52,211,153,.25);border-radius:14px;padding:14px 22px;
+  }
+  .verified .v-item{display:flex;align-items:center;gap:7px;font-size:.82rem;font-weight:600;color:var(--text-2)}
+  .verified .v-item svg{width:15px;height:15px;stroke:var(--green);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .verified .v-item b{color:var(--text-1)}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0}
+  .sec-head{text-align:center;margin-bottom:44px}
+  .sec-head .kicker{font-size:.8rem;font-weight:700;color:var(--amber-soft);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:10px}
+  [dir="rtl"] .sec-head .kicker{letter-spacing:0}
+  .sec-head h2{font-size:clamp(1.55rem,3.4vw,2.15rem);font-weight:800;letter-spacing:-.4px}
+  .sec-head p{color:var(--text-2);max-width:680px;margin:12px auto 0;font-size:.98rem}
+
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feature{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:24px;backdrop-filter:blur(8px);transition:.22s;position:relative;overflow:hidden;
+  }
+  .feature::before{
+    content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--amber),transparent);opacity:0;transition:.22s;
+  }
+  .feature:hover{transform:translateY(-4px);border-color:rgba(245,158,11,.4);background:rgba(28,25,20,.6)}
+  .feature:hover::before{opacity:1}
+  .feature .ic{
+    width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(234,88,12,.07));
+    border:1px solid rgba(245,158,11,.3);margin-bottom:16px;
+  }
+  .feature .ic svg{width:23px;height:23px;stroke:var(--amber-soft);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .feature h3{font-size:1.02rem;font-weight:700;margin-bottom:8px}
+  .feature p{font-size:.86rem;color:var(--text-2)}
+
+  /* ---------- deploy ---------- */
+  .deploy-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+  .deploy-grid>*{min-width:0}
+  .deploy-card{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:28px;backdrop-filter:blur(8px);display:flex;flex-direction:column;transition:.2s;
+  }
+  .deploy-card:hover{border-color:rgba(245,158,11,.4)}
+  .deploy-card .tag{font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+  [dir="rtl"] .deploy-card .tag{letter-spacing:0}
+  .deploy-card h3{font-size:1.2rem;font-weight:800;margin-bottom:10px}
+  .deploy-card p{color:var(--text-2);font-size:.9rem;margin-bottom:20px}
+  .deploy-card .btn{margin-top:auto;align-self:flex-start}
+  pre.code{
+    background:#0c0c0e;border:1px solid var(--border);border-radius:13px;
+    padding:18px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+    font-size:.8rem;line-height:1.75;overflow-x:auto;direction:ltr;text-align:left;color:#e4e4e7;
+  }
+  pre.code .c{color:#6b7280}
+  pre.code .p{color:var(--amber-soft)}
+  .steps{list-style:none;margin:18px 0 0;display:grid;gap:10px}
+  .steps li{display:flex;gap:11px;font-size:.88rem;color:var(--text-2)}
+  .steps li b{color:var(--text-1)}
+  .steps .n{
+    flex:none;width:22px;height:22px;border-radius:50%;background:rgba(245,158,11,.16);
+    border:1px solid rgba(245,158,11,.4);color:var(--amber-soft);
+    font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px;
+  }
+
+  /* ---------- screenshots ---------- */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .shot{
+    border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-soft);
+    background:var(--card-solid);transition:.22s;display:flex;flex-direction:column;
+  }
+  .shot:hover{transform:translateY(-4px);border-color:rgba(245,158,11,.45);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .shot img{width:100%;display:block;aspect-ratio:16/10.5;object-fit:cover;object-position:top}
+  .shot figcaption{padding:14px 16px;font-size:.84rem;color:var(--text-2);border-top:1px solid var(--border-soft)}
+  .shot figcaption b{color:var(--text-1);display:block;margin-bottom:2px;font-size:.9rem}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border-soft);padding:34px 0 40px;margin-top:30px}
+  .foot-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .foot-in .brandline{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.92rem}
+  .foot-in .brandline svg{width:21px;height:21px}
+  .foot-links{display:flex;gap:20px;font-size:.85rem;flex-wrap:wrap}
+  .foot-links a{color:var(--text-2);transition:.15s}
+  .foot-links a:hover{color:var(--amber-soft)}
+  .foot-note{width:100%;text-align:center;color:var(--text-3);font-size:.78rem;margin-top:18px}
+
+  /* ---------- the gap (vs table) ---------- */
+  .vs-wrap{max-width:940px;margin:0 auto}
+  .vs-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;backdrop-filter:blur(8px)}
+  .vs-table th,.vs-table td{padding:14px 18px;text-align:start;font-size:.88rem;border-bottom:1px solid var(--border-soft);vertical-align:top;line-height:1.5}
+  .vs-table tr:last-child th,.vs-table tr:last-child td{border-bottom:none}
+  .vs-table thead th{font-size:.72rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-3);background:rgba(9,9,11,.55);font-weight:700}
+  [dir="rtl"] .vs-table thead th{letter-spacing:0}
+  .vs-table thead th.flash-col{color:var(--amber-soft);background:rgba(245,158,11,.10)}
+  .vs-table td.crit{color:var(--text-2);font-weight:700;width:22%}
+  .vs-table td.flash-col{background:rgba(245,158,11,.06);color:var(--text-1);font-weight:600}
+  .vs-table td.them{color:var(--text-3)}
+  .vs-table .yes{color:var(--green);font-weight:800;margin-inline-end:7px}
+  .vs-table .no{color:var(--red);font-weight:800;margin-inline-end:7px}
+  .vs-punch{text-align:center;margin-top:20px;font-size:1.05rem;font-weight:700;color:var(--amber-soft)}
+
+  /* ---------- field receipts ---------- */
+  .rc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .rc-card{
+    background:var(--card);border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:22px;backdrop-filter:blur(8px);transition:.2s;
+  }
+  .rc-card:hover{transform:translateY(-3px);border-color:rgba(245,158,11,.4)}
+  .rc-card .big{font-size:1.75rem;font-weight:800;color:var(--amber-soft);letter-spacing:-.5px;margin-bottom:6px}
+  .rc-card .lbl{font-size:.88rem;font-weight:700;color:var(--text-1);margin-bottom:6px}
+  .rc-card p{font-size:.79rem;color:var(--text-3);line-height:1.55}
+
+  /* ---------- manifesto ---------- */
+  .manifesto{padding:74px 0;text-align:center}
+  .manifesto p{font-size:clamp(1.3rem,3.4vw,2.05rem);font-weight:800;line-height:1.55;letter-spacing:-.4px;max-width:840px;margin:0 auto}
+  [dir="rtl"] .manifesto p{letter-spacing:0}
+  .manifesto .grad{
+    background:linear-gradient(92deg,#fde68a 0%,#f59e0b 45%,#f97316 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  @media(max-width:900px){.rc-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){
+    .rc-grid{grid-template-columns:1fr}
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+    .vs-table th,.vs-table td{padding:11px 10px;font-size:.78rem}
+    .vs-table td.crit{width:auto}
+  }
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:900px){
+    .features-grid{grid-template-columns:repeat(2,1fr)}
+    .deploy-grid{grid-template-columns:1fr}
+    .shots{grid-template-columns:1fr 1fr}
+    .stats-row{grid-template-columns:repeat(3,1fr)}
+    .tl-grid{grid-template-columns:repeat(2,1fr)}
+    .verified{flex-direction:column;align-items:flex-start}
+  }
+  @media(max-width:600px){
+    .nav{display:none}
+    .features-grid,.shots,.tl-grid{grid-template-columns:1fr}
+    .hero{padding:60px 0 44px}
+    .header-in{gap:10px}
+    .gh-btn span{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="./" aria-label="Flash Panel home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="#09090b"/><path d="M13.5 3 6 13.5h4.5L10 21l7.5-10.5H13L13.5 3z" fill="url(#lg)"/></svg>
+      <span data-i18n="brand">Flash Panel</span>
+      <span class="beta" data-i18n="brandTag">v0.8.15</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#vs" data-i18n="nav.vs">Why us</a>
+      <a href="#receipts" data-i18n="nav.rec">Receipts</a>
+      <a href="#deploy" data-i18n="nav.deploy">Deploy</a>
+      <a href="#screenshots" data-i18n="nav.shots">Screenshots</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" id="lang-en">EN</button>
+      <button type="button" id="lang-fa">فارسی</button>
+    </div>
+    <a class="gh-btn" href="https://github.com/CheginiSoroush/flash-panel" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap">
+    <a class="release-badge reveal" href="https://github.com/CheginiSoroush/flash-panel/releases/tag/v0.8.15" target="_blank" rel="noopener">
+      <span class="dot" aria-hidden="true"></span>
+      <span data-i18n="hero.badge">v0.8.15 — battle-proven under real censorship · 6/6 field-test layers green</span>
+    </a>
+    <h1 class="title reveal">
+      <span data-i18n="hero.t1">They said you need a VPS.</span> <span class="grad" data-i18n="hero.t2">You don't.</span>
+      <span data-i18n="hero.t3">Meet Flash Panel.</span>
+    </h1>
+    <p class="tagline reveal" data-i18n="hero.tagline"></p>
+    <div class="cta-row reveal">
+      <a class="btn btn-primary" href="#deploy">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        <span data-i18n="hero.cta1">Deploy in 60 seconds</span>
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/CheginiSoroush/flash-panel" target="_blank" rel="noopener">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-i18n="hero.cta2">View source</span>
+      </a>
+    </div>
+    <div class="stats-row reveal">
+      <div class="stat"><b>497</b><span data-i18n="stats.tests">tests passing</span></div>
+      <div class="stat"><b>139.4 KB</b><span data-i18n="stats.bundle">bundle (gzip)</span></div>
+      <div class="stat"><b>0</b><span data-i18n="stats.deps">runtime dependencies</span></div>
+      <div class="stat"><b>$0</b><span data-i18n="stats.cost">forever — free tier</span></div>
+      <div class="stat"><b>3</b><span data-i18n="stats.cores">config cores (Xray/Clash/sing-box)</span></div>
+      <div class="stat"><b>205</b><span data-i18n="stats.live">live configs verified</span></div>
+    </div>
+  </section>
+
+  <!-- RECENTLY ENGINEERED -->
+  <section id="changelog" class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker" data-i18n="log.kicker">Recently engineered</div>
+      <h2 data-i18n="log.title">Every release is a live battle-test</h2>
+      <p data-i18n="log.sub"></p>
+    </div>
+    <div class="tl-grid">
+      <div class="tl-card reveal"><span class="chip">0.8.6</span><h3 data-i18n="log.c6.t"></h3><p data-i18n="log.c6.d"></p></div>
+      <div class="tl-card reveal"><span class="chip">0.8.7</span><h3 data-i18n="log.c7.t"></h3><p data-i18n="log.c7.d"></p></div>
+      <div class="tl-card reveal"><span class="chip">0.8.8</span><h3 data-i18n="log.c8.t"></h3><p data-i18n="log.c8.d"></p></div>
+      <div class="tl-card reveal"><span class="chip">0.8.9</span><h3 data-i18n="log.c9.t"></h3><p data-i18n="log.c9.d"></p></div>
+      <div class="tl-card reveal"><span class="chip">0.8.10</span><h3 data-i18n="log.c10.t"></h3><p data-i18n="log.c10.d"></p></div>
+    </div>
+    <div class="verified reveal">
+      <span class="v-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="verify.1"><b>205</b> live configs generated per subscription</span></span>
+      <span class="v-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="verify.2"><b>17</b> connect addresses — domain + Clean IPs</span></span>
+      <span class="v-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="verify.3"><b>3 mirrors</b> byte-identical on every release</span></span>
+      <span class="v-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="verify.4"><b>E2E-verified</b> with real xray traffic through the panel</span></span>
+      <span class="v-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="verify.5"><b>723 KB/s</b> measured end-to-end throughput</span></span>
+      <span class="v-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="verify.6"><b>6/6</b> field-test layers green — code to live panel</span></span>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker" data-i18n="feat.kicker">Features</div>
+      <h2 data-i18n="feat.title">Everything a panel should have. Nothing it shouldn't.</h2>
+      <p data-i18n="feat.sub"></p>
+    </div>
+    <div class="features-grid" id="featuresGrid"></div>
+  </section>
+
+  <!-- THE GAP -->
+  <section id="vs" class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker" data-i18n="vs.kicker">The gap</div>
+      <h2 data-i18n="vs.title">Same protocol. Different league.</h2>
+      <p data-i18n="vs.sub"></p>
+    </div>
+    <div class="vs-wrap reveal">
+      <table class="vs-table">
+        <thead>
+          <tr>
+            <th data-i18n="vs.crit">Criterion</th>
+            <th class="flash-col">⚡ Flash Panel</th>
+            <th data-i18n="vs.them">Typical VPS panels</th>
+          </tr>
+        </thead>
+        <tbody id="vsBody"></tbody>
+      </table>
+      <p class="vs-punch" data-i18n="vs.punch"></p>
+    </div>
+  </section>
+
+  <!-- FIELD RECEIPTS -->
+  <section id="receipts" class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker" data-i18n="rc.kicker">Field receipts</div>
+      <h2 data-i18n="rc.title">Measured against the live panel. Not a demo.</h2>
+      <p data-i18n="rc.sub"></p>
+    </div>
+    <div class="rc-grid" id="rcGrid"></div>
+  </section>
+
+  <!-- DEPLOY -->
+  <section id="deploy" class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker" data-i18n="dep.kicker">Deployment</div>
+      <h2 data-i18n="dep.title">Up and running in one minute</h2>
+      <p data-i18n="dep.sub"></p>
+    </div>
+    <div class="deploy-grid">
+      <div class="deploy-card reveal">
+        <div class="tag" data-i18n="dep.wiz.tag">Recommended — no CLI</div>
+        <h3 data-i18n="dep.wiz.title">🪄 Flash Wizard</h3>
+        <p data-i18n="dep.wiz.p"></p>
+        <ul class="steps">
+          <li><span class="n">1</span><span data-i18n="dep.wiz.s1"></span></li>
+          <li><span class="n">2</span><span data-i18n="dep.wiz.s2"></span></li>
+          <li><span class="n">3</span><span data-i18n="dep.wiz.s3"></span></li>
+        </ul>
+        <a class="btn btn-primary" style="margin-top:24px" href="https://github.com/CheginiSoroush/flash-wizard" target="_blank" rel="noopener"><span data-i18n="dep.wiz.cta">Open Flash Wizard</span></a>
+      </div>
+      <div class="deploy-card reveal">
+        <div class="tag" data-i18n="dep.man.tag">Manual — full control</div>
+        <h3 data-i18n="dep.man.title">⌨️ With Wrangler CLI</h3>
+        <p data-i18n="dep.man.p"></p>
+<pre class="code"><span class="c"># clone &amp; configure</span>
+git clone https://github.com/CheginiSoroush/flash-panel.git
+cd flash-panel
+cp wrangler.jsonc.example wrangler.jsonc   <span class="c"># fill account_id + KV</span>
+cp deploy/settings.example.js deploy/settings.js
+
+<span class="c"># ship it 🚀</span>
+<span class="p">npx wrangler deploy</span></pre>
+        <a class="btn btn-ghost" style="margin-top:24px" href="https://github.com/CheginiSoroush/flash-panel#-deploy" target="_blank" rel="noopener"><span data-i18n="dep.man.cta">Full guide in README</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS -->
+  <section id="screenshots" class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker" data-i18n="shot.kicker">Screenshots</div>
+      <h2 data-i18n="shot.title">A panel that feels like production software</h2>
+    </div>
+    <div class="shots">
+      <figure class="shot reveal">
+        <img src="assets/panel-dashboard.jpg" alt="Flash Panel dashboard" loading="lazy">
+        <figcaption><b data-i18n="shot.1t">Main dashboard</b><span data-i18n="shot.1d"></span></figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <img src="assets/panel-usage.jpg" alt="Daily usage history chart" loading="lazy">
+        <figcaption><b data-i18n="shot.2t">Usage history</b><span data-i18n="shot.2d"></span></figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <img src="assets/panel-users.jpg" alt="Subscription users management" loading="lazy">
+        <figcaption><b data-i18n="shot.3t">Subscription users</b><span data-i18n="shot.3d"></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto wrap reveal" aria-label="Manifesto">
+    <p><span data-i18n="mani.1">One developer.</span> <span data-i18n="mani.2">Zero funding.</span> <span data-i18n="mani.3">Zero servers.</span> <span class="grad" data-i18n="mani.4">Every feature above survived real censorship first.</span></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div class="brandline">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#09090b"/><path d="M13.5 3 6 13.5h4.5L10 21l7.5-10.5H13L13.5 3z" fill="#f59e0b"/></svg>
+      <span data-i18n="brand">Flash Panel</span>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://github.com/CheginiSoroush/flash-panel" target="_blank" rel="noopener" data-i18n="foot.repo">GitHub repo</a>
+      <a href="https://github.com/CheginiSoroush/flash-panel/releases" target="_blank" rel="noopener" data-i18n="foot.releases">Releases</a>
+      <a href="https://github.com/CheginiSoroush/flash-wizard" target="_blank" rel="noopener" data-i18n="foot.wizard">Flash Wizard</a>
+      <a href="https://github.com/CheginiSoroush/flash-panel/blob/main/README_fa.md" data-i18n="foot.docs" id="docsLink">Documentation</a>
+    </nav>
+  </div>
+  <div class="wrap foot-note" data-i18n="foot.note"></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- i18n dictionary ---------------- */
+  var I18N = {
+    en: {
+      "meta.title": "Flash Panel — The Proxy Panel That Made VPS Panels Obsolete",
+      "meta.desc": "They said you need a VPS. You don't. Flash Panel runs a full VLESS & Trojan proxy platform on a free Cloudflare Workers account — rebuilt protocol core, self-tuning edge telemetry, censorship-proof self-update, unkillable Telegram bot, TOTP 2FA — 497 tests, field-verified with real traffic.",
+      "brand": "Flash Panel",
+      "brandTag": "v0.8.15",
+      "nav.features": "Features", "nav.vs": "Why us", "nav.rec": "Receipts", "nav.log": "Changelog", "nav.deploy": "Deploy", "nav.shots": "Screenshots",
+      "hero.badge": "v0.8.15 — battle-proven under real censorship · 6/6 field-test layers green",
+      "hero.t1": "They said you need a VPS.", "hero.t2": "You don't.", "hero.t3": "Meet Flash Panel.",
+      "hero.tagline": "A full proxy platform on a free Cloudflare account — VLESS & Trojan rebuilt from scratch, edge telemetry that re-tunes itself, self-updates that survive censorship, a Telegram bot that refuses to die. Panels backed by teams ship a settings page. This ships 497 passing tests and field receipts.",
+      "hero.cta1": "Deploy in 60 seconds", "hero.cta2": "View source",
+      "stats.tests": "tests passing", "stats.bundle": "bundle (gzip)", "stats.deps": "runtime dependencies", "stats.cost": "forever — free tier", "stats.cores": "config cores (Xray/Clash/sing-box)", "stats.live": "live configs verified",
+      "log.kicker": "Recently engineered",
+      "log.title": "Every release is a live battle-test",
+      "log.sub": "The last five releases were driven by real-world failures — censorship, quota walls, dead buttons — and every fix is verified end-to-end with real traffic before it ships.",
+      "log.c6.t": "Zero silent paths",
+      "log.c6.d": "Every failure now says why: update-panel errors show the real reason, webhooks never fake 200s, degraded states are announced instead of hidden.",
+      "log.c7.t": "Honest usage & KV write-diet",
+      "log.c7.d": "Usage charts stopped showing fake zeros and started telling the truth — while daily KV writes dropped from burn-rate to ~150–250 with smart isolation caching.",
+      "log.c8.t": "Update button that survives censorship",
+      "log.c8.d": "Version detection went dual-path: browser mirrors first, then a server-side edge fallback that bypasses ISP filtering — the Update button activates even where GitHub is blocked.",
+      "log.c9.t": "Graceful death under dead quotas",
+      "log.c9.d": "When the free-tier KV write quota dries up, migrations and bootstrap writes degrade instead of crashing — the service stays up and self-heals after the reset.",
+      "log.c10.t": "Bot buttons that never die",
+      "log.c10.d": "Telegram callbacks stay alive under a dead KV quota: prompts still open, unknown options answer, crashes report loudly — 12 new tests pin every path.",
+      "verify.1": "205 live configs generated per subscription",
+      "verify.2": "17 connect addresses — domain + Clean IPs",
+      "verify.3": "3 mirrors byte-identical on every release",
+      "verify.4": "E2E-verified with real xray traffic through the panel",
+      "verify.5": "723 KB/s measured end-to-end throughput",
+      "verify.6": "6/6 field-test layers green — code to live panel",
+      "feat.kicker": "Features",
+      "feat.title": "The feature list other panels copy.",
+      "feat.sub": "Built like production software — 497 automated tests, a CI bundle-size gate, strict typing — and every claim on this page comes with a receipt.",
+      "feat.items": [
+        ["Protocol core from scratch", "VLESS & Trojan parsers and writers hand-built in strict TypeScript — no runtime dependencies, fully auditable, zero-copy where it matters."],
+        ["Multi-core config builders", "Native subscription output for Xray, Clash and sing-box — pick your client, get an optimized config instantly, with per-client routing, DNS and geo rules."],
+        ["Edge telemetry, closed loop", "Cloudflare's per-request metadata (colo, RTT, ASN, TLS version) becomes a self-tuning engine: a daily RTT baseline and when latency jumps, ProxyIP/CleanIP tuners fire and Telegram gets the worst-ASN report."],
+        ["Stealth & anti-probing", "WebSocket paths are token-gated from your secret path, TLS fingerprints rotate deterministically (Chrome/iOS/Firefox) to defeat JA3 clustering, and unauthenticated probes land on a realistic camouflage site."],
+        ["TOTP two-factor login", "RFC 6238-compatible authenticator support protects the panel. Secrets stay in your KV; codes rotate every 30 seconds."],
+        ["Multi-user subscriptions", "Independent subscription UUID per user, individual revocation, per-user fetch statistics, auto-expiry and optional Telegram linking."],
+        ["Daily usage dashboard — honest", "A dependency-free SVG chart of your CF Worker usage with quota lines and automatic daily sampling — and since 0.8.7 it never fakes zeros: failures are visible, not hidden."],
+        ["Telegram bot control — unkillable", "Manage settings, users and stats straight from chat. Since 0.8.10 every button stays alive even when the KV quota is dead: prompts open, errors explain, nothing silently breaks."],
+        ["Smart DoH cache", "TTL-aware DNS-over-HTTPS cache with query coalescing and stale-on-error fallback — upstream never sees a stampede."],
+        ["WebSocket guardian", "Actively reaps zombie connections after NAT death while a bidirectional activity registry guarantees active downloads are never cut."],
+        ["Settings backup & restore", "One-click JSON export/import with whitelisted merge — secrets are warned about, unknown fields are skipped, version migration is automatic."],
+        ["Self-running automation", "Give any user an expiry date and the panel does the rest: links stop on time, you get a Telegram report, a daily digest lands in chat, and one click auto-selects the fastest ProxyIP — no babysitting."],
+        ["Anti-403 Clean IP optimizer", "One click discovers fresh clean IPs from public aggregators, structurally validates them against official Cloudflare ranges, probes every endpoint, reorders healthy-first and redeploys — plus a “Clean IPs First” mode for blocked regions."],
+        ["CPU & bandwidth optimizer", "Subscription bodies are cached per-ETag inside the isolate (zero CPU for repeat fetches) and served gzip-compressed (~75% smaller updates); QR codes are memoized too — less Cloudflare CPU time, less mobile data."],
+        ["Telegram always in the tunnel", "Explicit Telegram routing in every generated config — official domains plus all 13 datacenter CIDRs are forced through the tunnel before any bypass rule, plus a /tg setup guide in the bot."],
+        ["Self-update that survives censorship", "The Update button checks versions via browser mirrors and a server-side edge fallback, then downloads through 3 mirrors (Releases → Pages → jsDelivr) with retries and content validation — even where GitHub is filtered."],
+        ["Quota-dead resilience", "Free-tier KV write quota exhausted? The panel degrades gracefully: bootstrap writes become best-effort, caches absorb reads, and everything self-heals after the daily reset — with zero silent failures."],
+        ["CI bundle-size gate", "Every commit is benchmarked in GitHub Actions; the build fails if the gzipped bundle ever crosses the 150 KB line — currently at 139.4 KB with all of the above inside."]
+      ],
+      "vs.kicker": "The gap",
+      "vs.title": "Same protocol. Different league.",
+      "vs.sub": "Flash Panel against the panels that still need a VPS — the checklist they'd rather you never run.",
+      "vs.crit": "Criterion", "vs.them": "Typical VPS panels",
+      "vs.rows": [
+        ["Runs on", "A free Cloudflare Workers account", "A VPS you rent, patch and babysit"],
+        ["Monthly cost", "$0 — 100,000 requests/day included", "$3–15, every single month"],
+        ["Protocol core", "VLESS & Trojan rebuilt from scratch in strict TypeScript", "Inherited code — patches on patches"],
+        ["Automated tests", "497 passing, CI-gated on every push", "#Usually none"],
+        ["Self-update under censorship", "3 mirrors + server-side edge fallback", "#One GitHub URL — dead where filtered"],
+        ["KV-quota death", "Degrades gracefully, self-heals after reset", "#Crashes or hides it"],
+        ["Telemetry & self-tuning", "Closed-loop per-ASN RTT tuning with Telegram alerts", "#None — flies blind"],
+        ["Exposure", "Hidden behind Cloudflare's edge; workers.dev auto-disabled", "Your VPS IP is the front door"]
+      ],
+      "vs.punch": "Both serve configs. Only one was engineered like it matters.",
+      "rc.kicker": "Field receipts",
+      "rc.title": "Measured against the live panel. Not a demo.",
+      "rc.sub": "Every number below came out of a live audit of the production panel — real client, real traffic, no staging.",
+      "rc.cards": [
+        ["723 KB/s", "E2E via domain + SNI", "A real xray 26.x client pulled traffic through the panel's generated config — HTTP 200, real exit IP verified."],
+        ["416 KB/s", "E2E via Clean IP", "Same client, same panel, routed through a verified Clean IP — full tunnel established, throughput measured end-to-end."],
+        ["205", "configs per subscription", "One subscription fetch returned 205 healthy configs across 17 connect addresses — every single one client-parseable."],
+        ["497/497", "tests green", "Protocol parsers, KV migrations, telemetry, tuners, bot resilience — typechecked and tested on every push."],
+        ["3/3", "mirrors byte-identical", "Releases, Pages and jsDelivr ship the exact same worker.js — sha256-compared, not assumed."],
+        ["6/6", "field-test layers", "Code, types, tests, build, mirrors, live panel — every layer probed green before this page was allowed to ship."]
+      ],
+      "mani.1": "One developer.", "mani.2": "Zero funding.", "mani.3": "Zero servers.", "mani.4": "Every feature above survived real censorship first.",
+      "dep.kicker": "Deployment",
+      "dep.title": "Up and running in one minute",
+      "dep.sub": "Deploy straight to Cloudflare Workers' free plan — 100,000 requests/day included, no credit card, no server to babysit.",
+      "dep.wiz.tag": "Recommended — no CLI",
+      "dep.wiz.title": "🪄 Flash Wizard",
+      "dep.wiz.p": "The official installer walks you through everything in a browser and deploys the worker for you.",
+      "dep.wiz.s1": "Open the wizard and authorize it with your Cloudflare API token",
+      "dep.wiz.s2": "Pick a name and confirm the KV namespace creation",
+      "dep.wiz.s3": "Receive your panel URL — log in and you're done",
+      "dep.wiz.cta": "Open Flash Wizard",
+      "dep.man.tag": "Manual — full control",
+      "dep.man.title": "⌨️ With Wrangler CLI",
+      "dep.man.p": "Clone the repo, fill two config files from the examples and deploy:",
+      "dep.man.cta": "Full guide in README",
+      "shot.kicker": "Screenshots",
+      "shot.title": "A panel that feels like production software",
+      "shot.1t": "Main dashboard", "shot.1d": "Usage, settings, bot and tools — bilingual and mobile-first.",
+      "shot.2t": "Daily usage history", "shot.2d": "A dependency-free SVG chart with quota lines and over-quota days highlighted in red.",
+      "shot.3t": "Subscription users", "shot.3d": "A private UUID per user with instant revoke — Sister's tablet can't touch Office PC's link.",
+      "foot.repo": "GitHub repo", "foot.releases": "Releases", "foot.wizard": "Flash Wizard", "foot.docs": "Documentation (English)", "foot.docsFa": "Documentation (فارسی)",
+      "foot.note": "Released under the GPL-3.0 License. Flash Panel is an independent open-source project — use responsibly and in accordance with your local laws and Cloudflare's ToS."
+    },
+    fa: {
+      "meta.title": "فلش پنل — پنلی که پنل‌های VPS را منسوخ کرد",
+      "meta.desc": "گفتند باید VPS بخری. نمی‌خواد. فلش پنل یک پلتفرم کامل VLESS و Trojan روی اکانت رایگان کلادفلر ورکرز اجرا می‌کند — هسته‌ی بازنویسی‌شده از صفر، تلهمتری خودتیون، سلف‌آپدیت مقاوم به فیلترینگ، ربات تلگرام کشنده‌ناپذیر — ۴۷۰ تست، وریفای میدانی با ترافیک واقعی.",
+      "brand": "فلش پنل",
+      "brandTag": "v0.8.15",
+      "nav.features": "قابلیت‌ها", "nav.vs": "چرا ما", "nav.rec": "رسیدها", "nav.log": "تغییرات", "nav.deploy": "نصب", "nav.shots": "تصاویر",
+      "hero.badge": "نسخه v0.8.15 — آزمون‌شده در جنگ واقعی با فیلترینگ · ۶/۶ لایه تست میدانی سبز",
+      "hero.t1": "گفتند باید سرور بخری.", "hero.t2": "نمی‌خواد.", "hero.t3": "فلش پنل را ببین.",
+      "hero.tagline": "یک پلتفرم کامل پروکسی روی اکانت رایگان کلادفلر — VLESS و Trojan بازنویسی‌شده از صفر، تلهمتری لبه که خودش را دوباره تیون می‌کند، آپدیت‌هایی که از فیلترینگ جان سالم به در می‌برند و رباتی که حاضر نیست بمیرد. پنل‌هایی که تیم و اسپانسر دارند یک صفحه‌ی تنظیمات می‌فروشند؛ این یکی ۴۷۰ تست پاس‌شده و رسید میدانی می‌دهد.",
+      "hero.cta1": "نصب در ۶۰ ثانیه", "hero.cta2": "مشاهده سورس",
+      "stats.tests": "تست خودکار پاس‌شده", "stats.bundle": "حجم باندل (gzip)", "stats.deps": "وابستگی ران‌تایم", "stats.cost": "برای همیشه — پلن رایگان", "stats.cores": "هسته خروجی (Xray/Clash/sing-box)", "stats.live": "کانفیگ زنده‌ی وریفای‌شده",
+      "log.kicker": "مهندسی اخیر",
+      "log.title": "هر ریلیز یک تست میدانی واقعی است",
+      "log.sub": "پنج ریلیز آخر از دل شکست‌های واقعی آمده‌اند — فیلترینگ، دیوار سقف مصرف، دکمه‌های مرده — و هر فیکس قبل از انتشار با ترافیک واقعی به‌صورت سرتاسری وریفای می‌شود.",
+      "log.c6.t": "صفر مسیر بی‌صدا",
+      "log.c6.d": "هر خطا حالا دلیلش را می‌گوید: خطاهای آپدیت پنل علت واقعی را نشان می‌دهند، وب‌هوک‌ها هرگز ۲۰۰ قلابی نمی‌دهند و وضعیت‌های تنزل‌یافته اعلام می‌شوند نه مخفی.",
+      "log.c7.t": "مصرف صادقانه و رژیم نوشتن KV",
+      "log.c7.d": "نمودارهای مصرف دیگر صفر قلابی نشان نمی‌دهند و حقیقت را می‌گویند — درحالی‌که نوشتن روزانه‌ی KV از نرخ سوزاندن به ۱۵۰ تا ۲۵۰ رسید با کش هوشمند در سطح isolate.",
+      "log.c8.t": "دکمه‌ی آپدیت مقاوم به فیلترینگ",
+      "log.c8.d": "تشخیص نسخه دومسیری شد: اول آینه‌های مرورگر، بعد فالبک سمت سرور روی لبه که از فیلترینگ عبور می‌کند — دکمه‌ی Update حتی جایی که گیت‌هاب بلاک است فعال می‌شود.",
+      "log.c9.t": "مرگ باشکوه زیر سقف مرده",
+      "log.c9.d": "وقتی سقف نوشتن KV پلن رایگان تمام می‌شود، مهاجرت‌ها و بوت‌استرپ به‌جای کرش تنزل می‌کنند — سرویس بالا می‌ماند و بعد از ریست خودش ترمیم می‌شود.",
+      "log.c10.t": "دکمه‌های باتی که نمی‌میرند",
+      "log.c10.d": "کال‌بک‌های تلگرام حتی با سقف KV مرده زنده می‌مانند: پرامپت‌ها باز می‌شوند، گزینه‌های ناشناس جواب می‌گیرند، کرش‌ها بلند گزارش می‌شوند — ۱۲ تست جدید هر مسیر را قفل کرده.",
+      "verify.1": "۲۰۵ کانفیگ زنده در هر اشتراک تولید می‌شود",
+      "verify.2": "۱۷ آدرس اتصال — دامنه + Clean IP ها",
+      "verify.3": "۳ آینه در هر ریلیز بایت‌دقیق یکسان",
+      "verify.4": "وریفای E2E با ترافیک واقعی xray از دل پنل",
+      "verify.5": "۷۲۳ کیلوبایت بر ثانیه توان سرتاسری اندازه‌گیری‌شده",
+      "verify.6": "۶/۶ لایه تست میدانی سبز — از کد تا پنل زنده",
+      "feat.kicker": "قابلیت‌ها",
+      "feat.title": "لیست قابلیت‌هایی که بقیه از رویش کپی می‌کنند.",
+      "feat.sub": "ساخته‌شده مثل نرم‌افزار عملیاتی — ۴۷۰ تست خودکار، گیت حجم باندل در CI، تایپ سخت‌گیرانه — و هر ادعای این صفحه رسید دارد.",
+      "feat.items": [
+        ["هسته پروتکل از صفر", "پارسر و رایتِ VLESS و Trojan به‌صورت دستی در TypeScript سخت‌گیرانه — بدون وابستگی ران‌تایم، کاملاً قابل ممیزی، zero-copy هرجا که مهم است."],
+        ["سازنده کانفیگ چندهسته‌ای", "خروجی اشتراک بومی برای Xray، Clash و sing-box — کلاینتت را انتخاب کن، کانفیگ بهینه را فوری بگیر؛ با routing و DNS و قوانین geo کامل برای هر کلاینت."],
+        ["تلهمتری لبه، حلقه‌ی بسته", "متادیتای هر درخواست کلادفلر (دیتاسنتر، RTT، ASN، نسخه TLS) به موتور خودتنظیم تبدیل می‌شود: خط پایه‌ی روزانه و در صورت جهش تأخیر، تیونرهای ProxyIP/CleanIP خودکار فعال و گزارش بدترین ASN به تلگرام می‌رود."],
+        ["استتار و ضدپروب", "مسیرهای WebSocket با توکن مشتق از مسیر مخفی گیت می‌شوند، اثرانگشت TLS به‌صورت قطعی می‌چرخد (Chrome/iOS/Firefox) تا خوشه‌بندی JA3 شکست بخورد، و پروب‌های بی‌مجوز به یک سایت استتاری واقعی می‌خورند."],
+        ["ورود دومرحله‌ای TOTP", "پشتیبانی از اپلیکیشن‌های احراز هویت مطابق RFC 6238. رمزها هر ۳۰ ثانیه عوض می‌شوند و راز در KV خودت می‌ماند."],
+        ["اشتراک چندکاربره", "UUID اشتراک مستقل برای هر کاربر، لغو جداگانه، آمار واکشی هر نفر، انقضای خودکار و لینک اختیاری به تلگرام."],
+        ["داشبورد مصرف روزانه — صادق", "نمودار SVG بدون وابستگی از مصرف Worker با خط سهمیه و نمونه‌برداری خودکار روزانه — و از 0.8.7 هرگز صفر قلابی نشان نمی‌دهد: شکست‌ها دیده می‌شوند، نه پنهان."],
+        ["ربات تلگرام — کشنده‌ناپذیر", "مدیریت تنظیمات، کاربران و آمار مستقیم از چت. از 0.8.10 هر دکمه حتی با سقف KV مرده زنده می‌ماند: پرامپت باز می‌شود، خطا توضیح می‌دهد، هیچ‌چیز بی‌صدا نمی‌شکند."],
+        ["کش هوشمند DoH", "کش DNS-over-HTTPS آگاه از TTL با ادغام درخواست‌ها و پاسخ کهنه در خطا — آپاستریم هرگز زیر سیل درخواست نمی‌رود."],
+        ["نگهبان اتصال WS", "پاکسازی فعال اتصال‌های زامبی بعد از مرگ NAT، درحالی‌که رجیستری فعالیت دوموطرفه تضمین می‌کند دانلود فعال هرگز قطع نشود."],
+        ["پشتیبان‌گیری تنظیمات", "خروجی/ورودی JSON یک‌کلیکی با ادغام سفیدلیستی — رازها هشدار می‌گیرند، فیلد ناشناس رد می‌شود و مهاجرت نسخه خودکار است."],
+        ["اتوماسیون خودگردان", "برای هر کاربر تاریخ انقضا بگذار و بقیه‌اش با پنل: لینک‌ها سر وقت می‌ایستند، گزارش تلگرام می‌گیری، خلاصه‌ی روزانه به چت می‌آید و یک کلیک سریع‌ترین ProxyIP را خودش انتخاب می‌کند — بدون نگهبانی."],
+        ["بهینه‌ساز ضد ۴۰۳ Clean IP", "یک کلیک، IP های تمیز تازه از جمع‌کننده‌های عمومی می‌گیرد، ساختارشان را با رنج‌های رسمی کلادفلر اعتبارسنجی می‌کند، همه را پروب می‌کند، «سالم‌ها اول» می‌چیند و redeploy می‌کند — به‌همراه حالت «Clean IPs First» برای مناطق بلاک."],
+        ["بهینه‌ساز CPU و مصرف داده", "بدنه‌ی اشتراک بر اساس ETag در حافظه‌ی isolate کش می‌شود (صفر CPU برای واکشی‌های تکراری) و به‌صورت gzip فشرده سرو می‌شود (آپدیت‌ها ~۷۵٪ کوچک‌تر)؛ QR ها هم مموایز می‌شوند."],
+        ["تلگرام همیشه داخل تونل", "روتینگ صریح تلگرام در همه‌ی کانفیگ‌های تولیدی — دامنه‌های رسمی و هر ۱۳ رنج دیتاسنتر، قبل از قوانین bypass از تونل عبور می‌کنند؛ به‌علاوه دستور /tg در ربات برای راهنمای اتصال."],
+        ["آپدیت خود مقاوم به فیلترینگ", "دکمه‌ی Update نسخه را از آینه‌های مرورگر و فالبک سمت سرور روی لبه چک می‌کند، بعد از ۳ آینه دانلود می‌کند (Releases ← Pages ← jsDelivr) با retry و اعتبارسنجی محتوا — حتی جایی که گیت‌هاب فیلتر است."],
+        ["تاب‌آوری زیر سقف مرده", "سقف نوشتن KV پلن رایگان تمام شد؟ پنل باشکوه تنزل می‌کند: نوشتن‌های بوت‌استرپ best-effort می‌شوند، کش‌ها خواندن را جبران می‌کنند و بعد از ریست روزانه همه‌چیز خودش ترمیم می‌شود — با صفر شکست بی‌صدا."],
+        ["گیت حجم باندل در CI", "هر کامیت در GitHub Actions بنچمارک می‌شود؛ اگر باندل gzip از ۱۵۰ کیلوبایت عبور کند، بیلد می‌سوزد — الان با همه‌ی این‌ها ۱۳۹.۴ کیلوبایتی."]
+      ],
+      "vs.kicker": "شکاف",
+      "vs.title": "همان پروتکل. لیگِ دیگر.",
+      "vs.sub": "فلش پنل در برابر پنل‌هایی که هنوز به VPS نیاز دارند — چک‌لیستی که دوست ندارند اجرایش کنی.",
+      "vs.crit": "معیار", "vs.them": "پنل‌های VPS معمولی",
+      "vs.rows": [
+        ["اجرا روی", "یک اکانت رایگان کلادفلر ورکرز", "یک VPS که اجاره می‌کنی، پچ می‌کنی و نگهبانی‌اش می‌دهی"],
+        ["هزینه‌ی ماهانه", "$0 — روزی ۱۰۰٬۰۰۰ درخواست مجانی", "$۳ تا ۱۵، هر ماهِ هر ماه"],
+        ["هسته‌ی پروتکل", "بازنویسی کامل VLESS و Trojan از صفر در TypeScript سخت‌گیرانه", "کد به‌ارث‌رسیده — پچ روی پچ"],
+        ["تست خودکار", "۴۷۰ تست پاس، با گیت CI روی هر push", "#معمولاً هیچ"],
+        ["سلف‌آپدیت زیر فیلترینگ", "۳ آینه + فالبک لبه سمت سرور", "#یک URL گیت‌هاب — آنجا که فیلتر است، مرده"],
+        ["مرگ سقف KV", "تنزل باشکوه، خودترمیمی بعد از ریست", "#کرش یا پنهان‌کاری"],
+        ["تلمتری و خودتیونی", "حلقه‌بسته: خودتیونی RTT به تفکیک ASN با هشدار تلگرام", "#هیچ — کورپرواز"],
+        ["نشان‌پذیری", "پشت لبه‌ی کلادفلر پنهان؛ workers.dev خودکار خاموش", "IP وی‌پی‌اس‌ت درِ جلویی است"]
+      ],
+      "vs.punch": "هر دو کانفیگ سرو می‌کنند. فقط یکی مثل یک چیز جدی مهندسی شده.",
+      "rc.kicker": "رسیدهای میدانی",
+      "rc.title": "اندازه‌گیری‌شده روی پنل زنده. نه دموی ساختگی.",
+      "rc.sub": "هر عدد پایین از دل ممیزی زنده‌ی پنل عملیاتی درآمده — کلاینت واقعی، ترافیک واقعی، بدون استیجینگ.",
+      "rc.cards": [
+        ["۷۲۳ KB/s", "E2E از مسیر دامنه + SNI", "کلاینت واقعی xray 26.x ترافیک را از کانفیگ تولیدی پنل عبور داد — HTTP 200، IP خروجی واقعی وریفای شد."],
+        ["۴۱۶ KB/s", "E2E از مسیر Clean IP", "همان کلاینت، همان پنل، از مسیر یک Clean IP وریفای‌شده — تونل کامل برقرار و توان سرتاسری اندازه‌گیری شد."],
+        ["۲۰۵", "کانفیگ در هر اشتراک", "یک واکشی اشتراک ۲۰۵ کانفیگ سالم روی ۱۷ آدرس اتصال برگرداند — تک‌تک‌شان قابل پارس برای کلاینت."],
+        ["۴۷۰/۴۷۰", "تست سبز", "پارسرهای پروتکل، مهاجرت‌های KV، تلمتری، تیونرها، تاب‌آوری ربات — روی هر push تایپ‌چک و تست می‌شوند."],
+        ["۳/۳", "آینه بایت‌دقیق", "Releases و Pages و jsDelivr دقیقاً همان یک worker.js را می‌دهند — مقایسه‌شده با sha256، نه فرض‌شده."],
+        ["۶/۶", "لایه تست میدانی", "کد، تایپ، تست، بیلد، آینه‌ها، پنل زنده — هیچ لایه‌ای اجازه‌ی انتشار این صفحه را بدون سبز شدن نداشت."]
+      ],
+      "mani.1": "یک توسعه‌دهنده.", "mani.2": "صفر بودجه.", "mani.3": "صفر سرور.", "mani.4": "هر قابلیتِ بالا اول زیر فیلترینگ واقعی جان سالم به در برده.",
+      "dep.kicker": "نصب و راه‌اندازی",
+      "dep.title": "یک دقیقه تا اجرا",
+      "dep.sub": "مستقیم روی پلن رایگان کلادفلر ورکرز دیپلوی کن — روزی ۱۰۰٬۰۰۰ درخواست رایگان، بدون کارت بانکی، بدون سرور برای نگهبانی.",
+      "dep.wiz.tag": "پیشنهادی — بدون ترمینال",
+      "dep.wiz.title": "🪄 فلش ویزارد",
+      "dep.wiz.p": "نصاب رسمی همه مراحل را در مرورگر جلو می‌برد و ورکر را برایت دیپلوی می‌کند.",
+      "dep.wiz.s1": "ویزارد را باز کن و با توکن API کلادفلر احراز هویت کن",
+      "dep.wiz.s2": "یک نام انتخاب کن و ساخت KV namespace را تأیید کن",
+      "dep.wiz.s3": "لینک پنل را بگیر — وارد شو و تمام",
+      "dep.wiz.cta": "باز کردن فلش ویزارد",
+      "dep.man.tag": "دستی — کنترل کامل",
+      "dep.man.title": "⌨️ با رابط Wrangler",
+      "dep.man.p": "مخزن را کلون کن، دو فایل کانفیگ را از نمونه پر کن و دیپلوی بزن:",
+      "dep.man.cta": "راهنمای کامل در README",
+      "shot.kicker": "تصاویر",
+      "shot.title": "پنلی که حس نرم‌افزار عملیاتی می‌دهد",
+      "shot.1t": "داشبورد اصلی", "shot.1d": "مصرف، تنظیمات، ربات و ابزارها — دوزبانه و موبایل‌محور.",
+      "shot.2t": "نمودار مصرف روزانه", "shot.2d": "نمودار SVG بدون وابستگی با خط سهمیه و هایلایت قرمز روزهای تخطی.",
+      "shot.3t": "کاربران اشتراک", "shot.3d": "UUID خصوصی برای هر نفر با لغو فوری — لینک هر کاربر مستقل است.",
+      "foot.repo": "مخزن گیت‌هاب", "foot.releases": "انتشارات", "foot.wizard": "فلش ویزارد", "foot.docs": "مستندات (English)", "foot.docsFa": "مستندات (فارسی)",
+      "foot.note": "منتشرشده تحت مجوز GPL-3.0. فلش پنل یک پروژه متن‌باز مستقل است — مسئولانه و مطابق قوانین محلی و شرایط استفاده کلادفلر استفاده کن."
+    }
+  };
+
+  /* ---------------- language engine ---------------- */
+  var html = document.documentElement;
+  var btnEn = document.getElementById("lang-en");
+  var btnFa = document.getElementById("lang-fa");
+  var featuresGrid = document.getElementById("featuresGrid");
+  var docsLink = document.getElementById("docsLink");
+  var current = "en";
+
+  function t(path){
+    var parts = path.split("."), node = I18N[current];
+    for (var i = 0; i < parts.length; i++){
+      if (node == null) return path;
+      node = node[parts[i]];
+    }
+    return (node == null) ? path : node;
+  }
+
+  function buildFeatures(){
+    var items = I18N[current]["feat.items"];
+    var icons = [
+      '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/>',
+      '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+      '<path d="M2 8.5 12 3l10 5.5v7L12 21 2 15.5v-7z"/><path d="M2 8.5 12 14l10-5.5M12 14v7"/>',
+      '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>',
+      '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 15.4c2.4.2 4.3 1.6 4.9 4.1"/>',
+      '<path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="8" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/>',
+      '<path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-2.9-.35-4.1-1L3 20l1.3-4.9a8 8 0 0 1-1-3.6A8.4 8.4 0 0 1 11.8 3h.7a8.4 8.4 0 0 1 8.5 8.5z"/>',
+      '<circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M3.5 9.5h17M3.5 14.5h17"/>',
+      '<path d="M2 12h4m4 0h4m4 0h4"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
+      '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+      '<path d="M20 6 9 17l-5-5"/>',
+      '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+      '<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17c2 2.5 4.5 4 8 4s6-1.5 8-4"/>',
+      '<path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-2.9-.35-4.1-1L3 20l1.3-4.9a8 8 0 0 1-1-3.6A8.4 8.4 0 0 1 11.8 3h.7a8.4 8.4 0 0 1 8.5 8.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+      '<path d="M4 4h16v12H4z"/><path d="m8 20 4-4 4 4"/>',
+      '<path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><path d="m19 2 1.5 1.5L22 5"/>',
+      '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/><path d="M18 5.5 20 7"/>'
+    ];
+    var out = "";
+    for (var i = 0; i < items.length; i++){
+      out += '<article class="feature reveal">'
+        + '<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons[i % icons.length] + '</svg></div>'
+        + '<h3>' + items[i][0] + '</h3>'
+        + '<p>' + items[i][1] + '</p>'
+        + '</article>';
+    }
+    featuresGrid.innerHTML = out;
+    observeReveals();
+  }
+
+  function buildVs(){
+    var body = document.getElementById("vsBody");
+    var rows = I18N[current]["vs.rows"];
+    if (!body || !rows) return;
+    var out = "";
+    for (var i = 0; i < rows.length; i++){
+      var f = rows[i][1], th = rows[i][2];
+      var fN = f.charAt(0) === "#", tN = th.charAt(0) === "#";
+      out += '<tr><td class="crit">' + rows[i][0] + '</td>'
+        + '<td class="flash-col">' + (fN ? f.slice(1) : '<span class="yes">✓</span>' + f) + '</td>'
+        + '<td class="them">' + (tN ? th.slice(1) : '<span class="no">✕</span>' + th) + '</td></tr>';
+    }
+    body.innerHTML = out;
+  }
+
+  function buildReceipts(){
+    var grid = document.getElementById("rcGrid");
+    var cards = I18N[current]["rc.cards"];
+    if (!grid || !cards) return;
+    var out = "";
+    for (var i = 0; i < cards.length; i++){
+      out += '<article class="rc-card reveal"><div class="big">' + cards[i][0] + '</div>'
+        + '<div class="lbl">' + cards[i][1] + '</div>'
+        + '<p>' + cards[i][2] + '</p></article>';
+    }
+    grid.innerHTML = out;
+    observeReveals();
+  }
+
+  function apply(lang){
+    current = (lang === "fa") ? "fa" : "en";
+    var rtl = (current === "fa");
+    html.setAttribute("lang", current);
+    html.setAttribute("dir", rtl ? "rtl" : "ltr");
+    document.title = t("meta.title");
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", t("meta.desc"));
+
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      var key = el.getAttribute("data-i18n");
+      var val = I18N[current][key];
+      if (typeof val === "string") el.textContent = val;
+    }
+    var attrNodes = document.querySelectorAll("[data-i18n-attr]");
+    for (var j = 0; j < attrNodes.length; j++){
+      var el2 = attrNodes[j];
+      var spec = el2.getAttribute("data-i18n-attr"); /* "attr:key" */
+      var idx = spec.indexOf(":");
+      var attr = spec.slice(0, idx), key2 = spec.slice(idx + 1);
+      var val2 = I18N[current][key2];
+      if (typeof val2 === "string") el2.setAttribute(attr, val2);
+    }
+    docsLink.href = rtl
+      ? "https://github.com/CheginiSoroush/flash-panel/blob/main/README_fa.md"
+      : "https://github.com/CheginiSoroush/flash-panel#readme";
+    docsLink.textContent = rtl ? t("foot.docsFa") : t("foot.docs");
+
+    btnEn.classList.toggle("active", current === "en");
+    btnFa.classList.toggle("active", current === "fa");
+    buildFeatures();
+    buildVs();
+    buildReceipts();
+    try { localStorage.setItem("fp-site-lang", current); } catch(e){}
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set("lang", current);
+      history.replaceState(null, "", url);
+    } catch(e){}
+  }
+
+  /* ---------------- reveal on scroll ---------------- */
+  var observer = null;
+  function observeReveals(){
+    if (observer) observer.disconnect();
+    if (!("IntersectionObserver" in window)){
+      var all = document.querySelectorAll(".reveal");
+      for (var i = 0; i < all.length; i++) all[i].classList.add("in");
+      return;
+    }
+    observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add("in"); observer.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+    var nodes = document.querySelectorAll(".reveal:not(.in)");
+    for (var k = 0; k < nodes.length; k++) observer.observe(nodes[k]);
+  }
+
+  /* ---------------- boot ---------------- */
+  btnEn.addEventListener("click", function(){ apply("en"); });
+  btnFa.addEventListener("click", function(){ apply("fa"); });
+
+  var initial = "en";
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q === "fa" || q === "en") initial = q;
+    else {
+      var saved = localStorage.getItem("fp-site-lang");
+      if (saved === "fa" || saved === "en") initial = saved;
+      else if ((navigator.language || "").toLowerCase().indexOf("fa") === 0) initial = "fa";
+    }
+  } catch(e){}
+  apply(initial);
+
+  /* ---------------- live version injection ---------------- */
+  /* نسخه از version.json خوانده می‌شود تا صفحه هیچ‌وقت کهنه نماند؛
+     release.yml هم در هر ریلیز version.json و متن صفحه را آپدیت می‌کند.
+     نکته: regex عمداً با \d نوشته شده تا sed ریلیز (الگوی [0-9]) آن را دستکاری نکند؛
+     چیپ‌های تایم‌لاین هم عمداً بدون پیشوند v هستند تا sed فقط نسخه‌ی جاری را عوض کند */
+  function injectVersion(v){
+    var pat = /v\d+\.\d+\.\d+/g, rep = "v" + v;
+    ["en", "fa"].forEach(function(lang){
+      var dict = I18N[lang];
+      Object.keys(dict).forEach(function(k){
+        if (typeof dict[k] === "string" && pat.test(dict[k])){ dict[k] = dict[k].replace(pat, rep); }
+        pat.lastIndex = 0;
+      });
+    });
+    var betas = document.querySelectorAll(".beta");
+    for (var i = 0; i < betas.length; i++){
+      if (pat.test(betas[i].textContent)){ betas[i].textContent = betas[i].textContent.replace(pat, rep); }
+      pat.lastIndex = 0;
+    }
+    var badge = document.querySelector("a.release-badge[href*='/releases/tag/']");
+    if (badge) badge.setAttribute("href", "https://github.com/CheginiSoroush/flash-panel/releases/tag/" + rep);
+  }
+  try {
+    fetch("./version.json", { cache: "no-cache" })
+      .then(function(r){ return r && r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && d.version){ injectVersion(String(d.version)); apply(current); }
+      })
+      .catch(function(){});
+  } catch(e){}
+})();
+</script>
+</body>
+</html>

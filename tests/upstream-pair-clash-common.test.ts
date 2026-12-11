@@ -158,7 +158,7 @@ describe('clash upstream pair — collision-free generation (v0.8.62)', () => {
         });
 
         const body = JSON.parse(await (await getClNormalConfig()).text());
-        const bestPing = body['proxy-groups'].find((g: any) => g.name === '⚡ Best Ping 🚀');
+        const bestPing = body['proxy-groups'].find((g: any) => g.name === '⚡ POMP NET MOHAMMAD • BEST PING 🚀');
         expect(bestPing).toBeDefined();
 
         // کد قدیمی: هیچ تگی با ': 443' برای آدرس دامنه‌ی ورکر در گروه نبود

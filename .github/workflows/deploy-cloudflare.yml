@@ -1,6 +1,16 @@
 name: Deploy POMP NET MOHAMMAD to Cloudflare
 on:
   workflow_dispatch:
+    inputs:
+      cloudflare_account_id:
+        description: Cloudflare Account ID (32-character ID; not a secret)
+        required: true
+        type: string
+      worker_name:
+        description: Worker name (lowercase letters, numbers and hyphens)
+        required: true
+        default: pomp-net-mohammad
+        type: string
 permissions:
   contents: write
 jobs:
@@ -15,20 +25,57 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - name: Validate account credentials and panel identity
+
+      - name: Validate Cloudflare deploy credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PANEL_EMBED_JSON: ${{ secrets.PANEL_EMBED_JSON }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          WORKER_NAME: ${{ inputs.worker_name }}
         run: |
-          test -n "$CF_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
-          test -n "$CF_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
-          test -n "$PANEL_EMBED_JSON" || { echo "::error::Missing PANEL_EMBED_JSON secret; refusing to deploy an unconfigured panel"; exit 1; }
+          set -euo pipefail
+          test -n "$CF_API_TOKEN" || {
+            echo "::error::Add CLOUDFLARE_API_TOKEN in Settings > Secrets and variables > Actions."
+            exit 1
+          }
+          [[ "$CF_ACCOUNT_ID" =~ ^[A-Fa-f0-9]{32}$ ]] || {
+            echo "::error::Cloudflare Account ID must be exactly 32 hexadecimal characters."
+            exit 1
+          }
+          [[ "$WORKER_NAME" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || {
+            echo "::error::Worker name must be 1-63 lowercase letters, numbers or hyphens, and start with a letter or number."
+            exit 1
+          }
+
+      - name: Resolve this account's workers.dev hostname
+        id: host
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          WORKER_NAME: ${{ inputs.worker_name }}
+        run: |
+          set -euo pipefail
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/subdomain")
+          SUBDOMAIN=$(printf '%s' "$RESPONSE" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              if(!x.success || !x.result?.subdomain) process.exit(2);
+              process.stdout.write(x.result.subdomain);
+            });')
+          test -n "$SUBDOMAIN" || {
+            echo "::error::This Cloudflare account has no workers.dev subdomain yet. Enable workers.dev once in Cloudflare Dashboard > Workers & Pages, then retry."
+            exit 1
+          }
+          echo "subdomain=$SUBDOMAIN" >> "$GITHUB_OUTPUT"
+          echo "hostname=$WORKER_NAME.$SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"
+          echo "Resolved Worker hostname: $WORKER_NAME.$SUBDOMAIN.workers.dev"
+
       - name: Find or create the account's persistent KV namespace
         id: kv
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
           CF_KV_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID || secrets.CLOUDFLARE_KV_ID }}
           CF_STATE_FILE: .cloudflare/kv-namespace.json
         run: |
@@ -74,47 +121,110 @@ jobs:
           fi
           test -n "$KV_ID"
           echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
+
       - name: TypeScript validation
         run: npm run check
+
       - name: Automated tests
         run: npm test
+
       - name: Production build
         run: npm run build
-      - name: Inject this install's private panel identity
+
+      - name: Generate unique private panel identity for this installation
+        id: identity
         env:
-          PANEL_EMBED_JSON: ${{ secrets.PANEL_EMBED_JSON }}
-        run: node deploy/inject-embed.mjs
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          CF_SUBDOMAIN: ${{ steps.host.outputs.subdomain }}
+          WORKER_NAME: ${{ inputs.worker_name }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { randomBytes, randomUUID } from 'node:crypto';
+          const workerName = process.env.WORKER_NAME;
+          const embed = {
+            accID: process.env.CF_ACCOUNT_ID,
+            accEmail: '',
+            apiToken: '',
+            scriptName: workerName,
+            vlUUID: randomUUID(),
+            trPass: randomBytes(24).toString('base64url'),
+            securePath: randomBytes(16).toString('hex'),
+            proxyIpMode: 'proxyip',
+            proxyIPs: [],
+            prefixes: [],
+            fallback: 'www.speedtest.net',
+            dohUrl: 'https://cloudflare-dns.com/dns-query',
+            mainDomain: `${workerName}.${process.env.CF_SUBDOMAIN}.workers.dev`
+          };
+          fs.writeFileSync('.panel-embed.json', JSON.stringify(embed));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `secure_path=${embed.securePath}\nhostname=${embed.mainDomain}\n`);
+          NODE
+          echo "A fresh UUID, Trojan password and private panel path were generated for this deployment."
+
+      - name: Inject generated panel identity (no identity secret required)
+        run: |
+          set -euo pipefail
+          PANEL_EMBED_JSON="$(cat .panel-embed.json)" node deploy/inject-embed.mjs
+          rm -f .panel-embed.json
+
       - name: Create account-specific Wrangler config
         env:
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
+          WORKER_NAME: ${{ inputs.worker_name }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           let config = fs.readFileSync('wrangler.jsonc.example', 'utf8');
+          config = config.replace('"name": "pomp-net-mohammad"', `"name": ${JSON.stringify(process.env.WORKER_NAME)}`);
           config = config.replaceAll('"YOUR_ACCOUNT_ID"', JSON.stringify(process.env.CF_ACCOUNT_ID));
           config = config.replaceAll('"YOUR_KV_NAMESPACE_ID"', JSON.stringify(process.env.CF_KV_ID));
           config = config.replace('"workers_dev": false', '"workers_dev": true');
-          config = config.replace(/"routes"\s*:\s*\[[\s\S]*?\],?\s*/m, '');
+          config = config.replace(/"routes"\\s*:\\s*\\[[\\s\\S]*?\\],?\\s*/m, '');
           if (config.includes('YOUR_ACCOUNT_ID') || config.includes('YOUR_KV_NAMESPACE_ID') || config.includes('YOUR_DOMAIN') || config.includes('YOUR_ZONE')) {
             throw new Error('Unresolved Cloudflare placeholders remain in Wrangler config');
           }
           fs.writeFileSync('wrangler.jsonc', config);
           NODE
+
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy dist/worker-deploy.js --config wrangler.jsonc
+
+      - name: Verify the deployed panel login endpoint
+        env:
+          PANEL_HOSTNAME: ${{ steps.identity.outputs.hostname }}
+          PANEL_SECURE_PATH: ${{ steps.identity.outputs.secure_path }}
+        run: |
+          set -euo pipefail
+          URL="https://$PANEL_HOSTNAME/$PANEL_SECURE_PATH/login"
+          for attempt in $(seq 1 12); do
+            STATUS=$(curl --silent --output /tmp/panel-login.html --write-out '%{http_code}' "$URL" || true)
+            if [ "$STATUS" = "200" ] && grep -qi '<html' /tmp/panel-login.html; then
+              echo "Panel login endpoint verified: https://$PANEL_HOSTNAME/$PANEL_SECURE_PATH/login"
+              exit 0
+            fi
+            echo "Waiting for Worker propagation (attempt $attempt/12; HTTP $STATUS)..."
+            sleep 5
+          done
+          echo "::error::Worker deployment completed, but the public login endpoint did not return the expected HTML."
+          exit 1
+
       - name: Save this install's KV ID in the deployer's GitHub repository
         env:
-          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |

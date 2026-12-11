@@ -27,6 +27,6 @@
     "qrcode-generator": "^2.0.4"
   },
   "overrides": {
-    "esbuild": "$esbuild"
+    "esbuild": "0.28.2"
   }
 }

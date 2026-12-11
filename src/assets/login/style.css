@@ -252,3 +252,10 @@ button:active {
 @keyframes pompTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
 @media(max-width:640px){.header-title{gap:9px}.pomp-emblem{width:62px;height:62px;min-width:62px}.pomp-wordmark{font-size:1rem}.pomp-tagline{font-size:.48rem;letter-spacing:.14em}.header{gap:8px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.pomp-orbit-a,.pomp-orbit-b,.pomp-bolt,.pomp-star{animation:none}}
+
+/* Login header brand lockup */
+.header{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
+.header h1{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0;font-size:clamp(1rem,3vw,1.4rem)}
+.pomp-emblem{width:72px;height:72px;min-width:72px;filter:drop-shadow(0 0 12px rgba(168,85,247,.7))}
+.pomp-wordmark{font-weight:900;letter-spacing:.03em}.pomp-tagline{font-size:.55rem;letter-spacing:.2em;color:#c4b5fd;direction:ltr}
+@media(max-width:420px){.pomp-emblem{width:60px;height:60px;min-width:60px}.header h1{font-size:1rem}}

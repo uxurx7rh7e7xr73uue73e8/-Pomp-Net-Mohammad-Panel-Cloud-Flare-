@@ -1490,3 +1490,20 @@ table tr:not(:last-child) {
     border: 2px dashed var(--color-icon-red);
     border-radius: 0;
 }
+
+/* POMP NET MOHAMMAD — visible animated header identity */
+.header-title{gap:14px;direction:rtl;align-items:center}
+.header-title h1{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0;line-height:1.2}
+.pomp-emblem{display:block;width:76px;height:76px;min-width:76px;overflow:visible;filter:drop-shadow(0 0 10px rgba(168,85,247,.7))}
+.pomp-orbit-a{transform-origin:48px 48px;animation:pompOrbit 10s linear infinite}
+.pomp-orbit-b{transform-origin:48px 48px;animation:pompOrbitReverse 7s linear infinite}
+.pomp-bolt{transform-origin:48px 48px;animation:pompPulse 2.1s ease-in-out infinite}
+.pomp-star{animation:pompTwinkle 1.8s ease-in-out infinite}.pomp-star.delay{animation-delay:.7s}.pomp-star.delay2{animation-delay:1.2s}
+.pomp-wordmark{font-size:clamp(1.05rem,3vw,1.65rem);font-weight:900;letter-spacing:.035em}
+.pomp-tagline{font-size:.58rem;letter-spacing:.22em;color:#c4b5fd;text-shadow:0 0 12px rgba(168,85,247,.55);direction:ltr}
+.panel-version{font-size:.7rem!important;color:#bda4dc;opacity:.8}
+@keyframes pompOrbit{to{transform:rotate(360deg)}}@keyframes pompOrbitReverse{to{transform:rotate(-360deg)}}
+@keyframes pompPulse{0%,100%{filter:drop-shadow(0 0 2px #c084fc);transform:scale(1)}50%{filter:drop-shadow(0 0 10px #a855f7);transform:scale(1.09)}}
+@keyframes pompTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+@media(max-width:640px){.header-title{gap:9px}.pomp-emblem{width:62px;height:62px;min-width:62px}.pomp-wordmark{font-size:1rem}.pomp-tagline{font-size:.48rem;letter-spacing:.14em}.header{gap:8px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.pomp-orbit-a,.pomp-orbit-b,.pomp-bolt,.pomp-star{animation:none}}

@@ -116,17 +116,17 @@ describe('getSbCustomConfig', () => {
         const selector = config.outbounds.find((o: any) => o.tag === '✅ Selector');
         expect(selector).toBeDefined();
         expect(selector.type).toBe('selector');
-        expect(selector.outbounds).toContain('⚡ Best Ping 🚀');
+        expect(selector.outbounds).toContain('⚡ POMP NET MOHAMMAD • BEST PING 🚀');
 
         // customDomain پیش‌فرض '' است → همه‌ی نودها در گروه غیر-D
-        const bestPing = config.outbounds.find((o: any) => o.tag === '⚡ Best Ping 🚀');
+        const bestPing = config.outbounds.find((o: any) => o.tag === '⚡ POMP NET MOHAMMAD • BEST PING 🚀');
         expect(bestPing).toBeDefined();
         expect(bestPing.type).toBe('urltest');
         expect(bestPing.outbounds).toHaveLength(6);
 
         // گروه‌های D و 🔗 بدون عضو → فیلتر شده‌اند (نباید urltest خالی ساخته شود)
-        expect(config.outbounds.find((o: any) => o.tag === '⚡ Best Ping D 🚀')).toBeUndefined();
-        expect(config.outbounds.find((o: any) => o.tag === '⚡ 🔗 Best Ping 🚀')).toBeUndefined();
+        expect(config.outbounds.find((o: any) => o.tag === '⚡ POMP NET MOHAMMAD • BEST PING D 🚀')).toBeUndefined();
+        expect(config.outbounds.find((o: any) => o.tag === '⚡ 🔗 POMP NET MOHAMMAD • BEST PING 🚀')).toBeUndefined();
 
         // direct با resolver
         const direct = config.outbounds.find((o: any) => o.tag === 'direct');
@@ -160,8 +160,8 @@ describe('getSbWarpConfig', () => {
         expect(wow.peers[0].port).toBe(2408);
 
         // دو گروه urltest با یک عضو هرکدام
-        const warpGroup = config.outbounds.find((o: any) => o.tag === '⚡ Warp - Best Ping 🚀');
-        const wowGroup = config.outbounds.find((o: any) => o.tag === '⚡ WoW - Best Ping 🚀');
+        const warpGroup = config.outbounds.find((o: any) => o.tag === '⚡ Warp - POMP NET MOHAMMAD • BEST PING 🚀');
+        const wowGroup = config.outbounds.find((o: any) => o.tag === '⚡ WoW - POMP NET MOHAMMAD • BEST PING 🚀');
         expect(warpGroup?.outbounds).toEqual([warp.tag]);
         expect(wowGroup?.outbounds).toEqual([wow.tag]);
     });

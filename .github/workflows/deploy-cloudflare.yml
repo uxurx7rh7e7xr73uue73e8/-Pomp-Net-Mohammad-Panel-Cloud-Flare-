@@ -142,18 +142,19 @@ jobs:
           test -n "$KV_ID"
           echo "id=$KV_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Node (Full mode only)
-        if: inputs.deploy_mode == 'full'
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies, validate, test and build (Full mode)
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
+
+      - name: Validate, test and build (Full mode)
         if: inputs.deploy_mode == 'full'
         run: |
           set -euo pipefail
-          npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
           npm run check
           npm test
           npm run build
@@ -181,37 +182,61 @@ jobs:
           test -s dist/build-info.json
           echo "Verified prebuilt artifact from commit $EXPECTED_SHA (workflow run $RUN_ID)."
 
-      - name: Generate unique private panel identity for this installation
+      - name: Load or create persistent panel identity in Cloudflare KV
         id: identity
         env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          CF_KV_ID: ${{ steps.kv.outputs.id }}
           CF_SUBDOMAIN: ${{ steps.host.outputs.subdomain }}
           WORKER_NAME: ${{ inputs.worker_name }}
         run: |
           set -euo pipefail
-          node --input-type=module <<'NODE'
+          IDENTITY_URL="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces/$CF_KV_ID/values/pomp-panel-identity-v1"
+          STATUS=$(curl --silent --show-error --output /tmp/panel-identity.json --write-out '%{http_code}' \
+            -H "Authorization: Bearer $CF_API_TOKEN" "$IDENTITY_URL")
+          if [ "$STATUS" = "200" ]; then
+            cp /tmp/panel-identity.json .panel-embed.json
+            node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const x=JSON.parse(fs.readFileSync('.panel-embed.json','utf8'));
+          if (x.accID !== process.env.CF_ACCOUNT_ID || x.scriptName !== process.env.WORKER_NAME ||
+              !x.vlUUID || !x.trPass || !x.securePath || !x.mainDomain) {
+            throw new Error('Stored panel identity does not match this Cloudflare account/Worker; refusing to overwrite it.');
+          }
+          NODE
+            echo "Reusing the existing private panel identity; login path and credentials remain stable."
+          elif [ "$STATUS" = "404" ]; then
+            node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { randomBytes, randomUUID } from 'node:crypto';
-          const workerName = process.env.WORKER_NAME;
-          const embed = {
-            accID: process.env.CF_ACCOUNT_ID,
-            accEmail: '',
-            apiToken: '',
-            scriptName: workerName,
-            vlUUID: randomUUID(),
-            trPass: randomBytes(24).toString('base64url'),
-            securePath: randomBytes(16).toString('hex'),
-            proxyIpMode: 'proxyip',
-            proxyIPs: [],
-            prefixes: [],
-            fallback: 'www.speedtest.net',
-            dohUrl: 'https://cloudflare-dns.com/dns-query',
-            mainDomain: `${workerName}.${process.env.CF_SUBDOMAIN}.workers.dev`
+          const workerName=process.env.WORKER_NAME;
+          const embed={
+            accID:process.env.CF_ACCOUNT_ID, accEmail:'', apiToken:'',
+            scriptName:workerName, vlUUID:randomUUID(),
+            trPass:randomBytes(24).toString('base64url'),
+            securePath:randomBytes(16).toString('hex'),
+            proxyIpMode:'proxyip', proxyIPs:[], prefixes:[],
+            fallback:'www.speedtest.net', dohUrl:'https://cloudflare-dns.com/dns-query',
+            mainDomain:workerName+'.'+process.env.CF_SUBDOMAIN+'.workers.dev'
           };
-          fs.writeFileSync('.panel-embed.json', JSON.stringify(embed));
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `secure_path=${embed.securePath}\nhostname=${embed.mainDomain}\n`);
+          fs.writeFileSync('.panel-embed.json',JSON.stringify(embed));
           NODE
-          echo "A fresh UUID, Trojan password and private panel path were generated for this deployment."
+            curl --fail-with-body --silent --show-error -X PUT "$IDENTITY_URL" \
+              -H "Authorization: Bearer $CF_API_TOKEN" \
+              --data-binary @.panel-embed.json
+            echo "Created and saved a persistent private panel identity in Cloudflare KV."
+          else
+            cat /tmp/panel-identity.json
+            echo "::error::Could not read persistent panel identity from Cloudflare KV (HTTP $STATUS). Check KV read/write permissions."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const x=JSON.parse(fs.readFileSync('.panel-embed.json','utf8'));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `secure_path=${x.securePath}\nhostname=${x.mainDomain}\n`);
+          NODE
+          rm -f /tmp/panel-identity.json
 
       - name: Inject generated panel identity (no identity secret required)
         run: |
@@ -239,18 +264,18 @@ jobs:
           fs.writeFileSync('wrangler.jsonc', config);
           NODE
 
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy dist/worker-deploy.js --config wrangler.jsonc
+
       - name: Install Cloudflare API token as an encrypted Worker Secret
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          # The runtime reads this encrypted binding first; legacy KV remains supported.
+          # Create/update the Worker first; secret put fails on a first-time install otherwise.
           printf '%s' "$CLOUDFLARE_API_TOKEN" | npx wrangler secret put CF_API_TOKEN --config wrangler.jsonc
-
-      - name: Deploy Worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy dist/worker-deploy.js --config wrangler.jsonc
 
       - name: Verify the deployed panel login endpoint
         env:

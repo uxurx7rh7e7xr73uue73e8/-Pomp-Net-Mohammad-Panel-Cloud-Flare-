@@ -365,7 +365,7 @@ export async function getXrCustomConfigs(isFragment: boolean): Promise<Response>
                     const chainRemark = generateRemark(protocolIndex, port, host, protocol, domain, isFragment, true);
                     const chainConfig = await buildConfig({
                         remark: chainRemark,
-                        outbounds: [chainOutbound, outbound],
+                        outbounds: [modifyOutbound(chainOutbound, `chain-${index}`, `proxy-${index}`), outbound],
                         isBalancer: false,
                         isChain: true,
                         balancerFallback: false,

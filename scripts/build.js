@@ -80,7 +80,7 @@ async function processHtmlPages() {
 
 async function buildWorker() {
     const htmls = await processHtmlPages();
-    const faviconBase64 = readFileSync(join(ASSET_PATH, 'favicon.ico')).toString('base64');
+    const faviconBase64 = readFileSync(join(ASSET_PATH, 'favicon.svg')).toString('base64');
 
     const code = await build({
         entryPoints: [join(__dirname, '../src/worker.ts')],

@@ -18,16 +18,14 @@ jobs:
       - name: Checkout authorized ZEUS source
         uses: actions/checkout@v4
 
-      - name: Verify required deployment settings
+      - name: Verify deployment credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ZEUS_D1_DATABASE_ID: ${{ secrets.ZEUS_D1_DATABASE_ID }}
         run: |
           set -euo pipefail
           test -n "$CF_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
           [[ "$CF_ACCOUNT_ID" =~ ^[A-Fa-f0-9]{32}$ ]] || { echo "::error::CLOUDFLARE_ACCOUNT_ID must be 32 hex characters"; exit 1; }
-          [[ "$ZEUS_D1_DATABASE_ID" =~ ^[A-Fa-f0-9-]{36}$ ]] || { echo "::error::ZEUS_D1_DATABASE_ID must be a D1 database UUID"; exit 1; }
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -38,10 +36,45 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
 
+      - name: Find or create ZEUS D1 database
+        id: d1
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database"
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $CF_API_TOKEN" "$API")
+          DB_ID=$(printf '%s' "$RESPONSE" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              if(!x.success) process.exit(2);
+              const db=(x.result||[]).find(v=>v.name==="pomp-net-mohammad-zeus");
+              if(db?.uuid) process.stdout.write(db.uuid);
+            });')
+          if [ -z "$DB_ID" ]; then
+            CREATED=$(curl --fail-with-body --silent --show-error -X POST "$API" \
+              -H "Authorization: Bearer $CF_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data '{"name":"pomp-net-mohammad-zeus"}')
+            DB_ID=$(printf '%s' "$CREATED" | node -e '
+              let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+                const x=JSON.parse(s);
+                if(!x.success || !x.result?.uuid) process.exit(2);
+                process.stdout.write(x.result.uuid);
+              });')
+            echo "Created ZEUS D1 database."
+          else
+            echo "Reusing existing ZEUS D1 database."
+          fi
+          test -n "$DB_ID"
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+
       - name: Generate isolated ZEUS Worker config
         env:
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ZEUS_D1_DATABASE_ID: ${{ secrets.ZEUS_D1_DATABASE_ID }}
+          ZEUS_D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
@@ -54,10 +87,11 @@ jobs:
           NODE
 
       - name: Verify Cloudflare authentication
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler whoami
 
       - name: Deploy ZEUS Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config wrangler.zeus.jsonc
-
-      - name: Report deployment endpoint
-        run: echo "Expected endpoint: https://pomp-net-mohammad-zeus.${{ secrets.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev"

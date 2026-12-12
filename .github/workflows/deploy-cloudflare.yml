@@ -1,5 +1,8 @@
 name: Deploy POMP NET MOHAMMAD to Cloudflare
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       cloudflare_account_id:

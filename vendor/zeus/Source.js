@@ -1427,7 +1427,7 @@ function tgPublicPage(host, secret, name = "TWP-CF") {
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:17px;padding:12px 14px;background:#10151c;border:1px solid var(--line);border-radius:12px;box-shadow:0 11px 30px rgba(0,0,0,.22)}
 .brand{display:flex;gap:12px;align-items:center}.mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #354252;border-radius:10px;background:#090d12;color:var(--blue2)}.mark svg{width:22px;height:22px}.brand h1{font-size:16px;margin:0;font-weight:800}.brand p{font-size:11px;color:var(--muted);margin:3px 0 0}.state{display:flex;align-items:center;gap:6px;color:#94a0af;font-size:11px}.state i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(70,217,139,.55)}
 h2{font-size:18px;margin:17px 0 3px;font-weight:800}.intro{color:var(--muted);font-size:12px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.2)}.card:before{content:"";position:absolute;right:-1px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--blue);opacity:.85}.wide{grid-column:1/-1}.label{font-size:11px;color:#a9b4c1;font-weight:700;margin-bottom:6px}.value{font-size:12px;word-break:break-all;direction:ltr;text-align:left}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.row{display:flex;gap:8px;align-items:center}.row .value{flex:1;min-width:0}.btn{height:34px;border:1px solid var(--line2);background:#0b1016;color:#dce4ed;border-radius:8px;padding:0 12px;font:700 11px system-ui;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn:hover{background:#121923;border-color:#526174;transform:translateY(-1px)}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 5px 15px rgba(2,132,199,.25)}.btn.primary:hover{background:#0369a1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{color:#6e7a89;font-size:10px;margin-top:6px}.footer{text-align:center;color:#5f6b79;font-size:10px;margin-top:20px}
-</style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.94-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.37.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z"/></svg></div><div><h1>${safeName}</h1><p>پروکسی پرسرعت تلگرام</p></div></div><div class="state"><i></i>آنلاین</div></header><h2>مشخصات پروکسی</h2><p class="intro">پروکسی تلگرام شما آماده اتصال است. برای استفاده، دکمه اتصال به پروکسی را بزنید.</p><section class="grid"><div class="card"><div class="label">سرور (Host)</div><div class="value mono">${safeHost}</div></div><div class="card"><div class="label">پورت (Port)</div><div class="value mono">443</div></div><div class="card wide"><div class="label">سکرت (Secret)</div><div class="row"><div class="value mono" id="secret">${safeSecret}</div><button class="btn" onclick="copyText('${safeSecret}',this)">کپی</button></div></div><div class="card wide"><div class="label">لینک وب پروکسی تلگرام</div><div class="row"><div class="value mono" id="proxyAddress">${telegramUrl}</div><button class="btn" onclick="copyText('${telegramUrl}',this)">کپی لینک</button></div><div class="actions"><button class="btn primary" id="openProxy">🚀 اتصال مستقیم به تلگرام</button><a class="btn" href="/healthz">بررسی وضعیت (Health)</a></div></div></section><div class="footer">${safeName} · Powered by Zeus Panel & TWP-CF</div></main><script>const telegram=${JSON.stringify(telegramUrl)};document.getElementById("openProxy").onclick=()=>location.href=telegram;function copyText(value,button){if(!value)return;const done=()=>{const old=button.textContent;button.textContent="کپی شد!";setTimeout(()=>button.textContent=old,1200)};if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(done).catch(()=>{})}else{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();try{document.execCommand("copy");done()}catch{}area.remove()}}</script></body></html>`;
+</style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.94-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.37.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z"/></svg></div><div><h1>${safeName}</h1><p>پروکسی پرسرعت تلگرام</p></div></div><div class="state"><i></i>آنلاین</div></header><h2>مشخصات پروکسی</h2><p class="intro">پروکسی تلگرام شما آماده اتصال است. برای استفاده، دکمه اتصال به پروکسی را بزنید.</p><section class="grid"><div class="card"><div class="label">سرور (Host)</div><div class="value mono">${safeHost}</div></div><div class="card"><div class="label">پورت (Port)</div><div class="value mono">443</div></div><div class="card wide"><div class="label">سکرت (Secret)</div><div class="row"><div class="value mono" id="secret">${safeSecret}</div><button class="btn" onclick="copyText('${safeSecret}',this)">کپی</button></div></div><div class="card wide"><div class="label">لینک وب پروکسی تلگرام</div><div class="row"><div class="value mono" id="proxyAddress">${telegramUrl}</div><button class="btn" onclick="copyText('${telegramUrl}',this)">کپی لینک</button></div><div class="actions"><button class="btn primary" id="openProxy">🚀 اتصال مستقیم به تلگرام</button><a class="btn" href="/healthz">بررسی وضعیت (Health)</a></div></div></section><div class="footer">${safeName} · POMP NET MOHAMMAD • Premium VPN</div></main><script>const telegram=${JSON.stringify(telegramUrl)};document.getElementById("openProxy").onclick=()=>location.href=telegram;function copyText(value,button){if(!value)return;const done=()=>{const old=button.textContent;button.textContent="کپی شد!";setTimeout(()=>button.textContent=old,1200)};if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(done).catch(()=>{})}else{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();try{document.execCommand("copy");done()}catch{}area.remove()}}</script></body></html>`;
 	return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 let cachedTgProxyConfig = null;
@@ -1436,7 +1436,7 @@ async function getTgProxyConfig(env, forceFresh = false) {
 	const now = Date.now();
 	if (!forceFresh && cachedTgProxyConfig && (now - lastTgProxyConfigFetch < 30000)) { return cachedTgProxyConfig; }
 	let secret = env.PROXY_SECRET || "";
-	let name = "Zeus-Telegram-Proxy";
+	let name = "POMP-NET-MOHAMMAD-TELEGRAM";
 	let enabled = !!secret;
 	let status = enabled ? "active" : "not_created";
 	try {
@@ -1583,7 +1583,7 @@ async function handleTelegramProxyApi(request, url, env, ctx) {
 	}
 	if (url.pathname === "/api/telegram-proxy/save" && request.method === "POST") {
 		const body = await readJsonBody(request);
-		const name = String(body.name || "").trim() || "Zeus-Telegram-Proxy";
+		const name = String(body.name || "").trim() || "POMP-NET-MOHAMMAD-TELEGRAM";
 		let cleanSecret = String(body.secret || "").trim().toLowerCase();
 		if (!cleanSecret) {
 			const b = crypto.getRandomValues(new Uint8Array(16));
@@ -1754,8 +1754,8 @@ const ZEUS_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 
   </g>
 </svg>`;
 const PWA_MANIFEST = JSON.stringify({
-	name: "ZEUS Panel",
-	short_name: "ZEUS Panel",
+	name: "POMP NET MOHAMMAD",
+	short_name: "POMP NET MOHAMMAD",
 	description: "پنل مدیریت پیشرفته کانفیگ و کاربران زئوس",
 	start_url: "/panel",
 	scope: "/",
@@ -3434,15 +3434,15 @@ const SubscriptionService = {
 							echSuffix = ` | ECH-${pType}-${protoCounts[pType]}`;
 						}
 						if (enableVless) {
-							const remark = "ZEUS | " + proxy.flagEmoji + " | " + user.username + echSuffix;
+							const remark = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username + echSuffix;
 							links.push("vl" + "e" + "ss://" + user.uuid + "@" + safeIp + ":" + portStr + "?path=" + proxy.currentDynPath + "&security=" + tlsVal + "&encryption=none&host=" + host + "&type=ws" + tlsParams + userFrag + "#" + encodeURIComponent(remark));
 						}
 						if (enableTrojan) {
-							const trojanRemark = "ZEUS | " + proxy.flagEmoji + " | " + user.username + echSuffix;
+							const trojanRemark = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username + echSuffix;
 							links.push("trojan://" + user.uuid + "@" + safeIp + ":" + portStr + "?path=" + proxy.currentDynPath + "&security=" + tlsVal + "&host=" + host + "&type=ws" + tlsParams + userFrag + "#" + encodeURIComponent(trojanRemark));
 						}
 						if (enableSS) {
-							const ssRemark = "ZEUS | " + proxy.flagEmoji + " | " + user.username + echSuffix;
+							const ssRemark = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username + echSuffix;
 							const methodPass = btoa("aes-256-gcm:" + user.uuid);
 							let pluginOpts = "v2ray-plugin;mode=websocket;mux=0;host=" + host + ";path=" + decodeURIComponent(proxy.currentDynPath) + (isTlsPort ? ";tls" : "");
 							let pluginStr = encodeURIComponent(pluginOpts);
@@ -3605,7 +3605,7 @@ const SubscriptionService = {
 			ports.forEach((portStr) => {
 				resolvedProxies.forEach((proxy) => {
 					const isTlsPort = TLS_PORTS.has(portStr);
-					let baseName = "ZEUS | " + proxy.flagEmoji + " | " + user.username;
+					let baseName = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username;
 					if (enableVless) {
 						nameCounter[baseName] = (nameCounter[baseName] || 0) + 1;
 						let uniqueName = baseName + " " + nameCounter[baseName];
@@ -6474,15 +6474,15 @@ links.push('vle' + 'ss://' + (user.uuid || '') + '@0.0.0.0:1?encryption=none&sec
 								echSuffix = " | ECH-" + pType + "-" + protoCounts[pType];
 							}
 							if (enableVless) {
-								const remark = "ZEUS | " + proxy.flagEmoji + " | " + user.username + echSuffix;
+								const remark = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username + echSuffix;
 								links.push('vle' + 'ss://' + (user.uuid || '') + '@' + safeIp + ':' + portStr + '?path=' + proxy.currentDynPath + '&security=' + tlsVal + '&encryption=none&host=' + host + '&type=ws' + tlsParams + userFrag + '#' + encodeURIComponent(remark));
 							}
 							if (enableTrojan) {
-								const trojanRemark = "ZEUS | " + proxy.flagEmoji + " | " + user.username + echSuffix;
+								const trojanRemark = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username + echSuffix;
 								links.push('trojan://' + (user.uuid || '') + '@' + safeIp + ':' + portStr + '?path=' + proxy.currentDynPath + '&security=' + tlsVal + '&host=' + host + '&type=ws' + tlsParams + userFrag + '#' + encodeURIComponent(trojanRemark));
 							}
 							if (enableSS) {
-								const ssRemark = "ZEUS | " + proxy.flagEmoji + " | " + user.username + echSuffix;
+								const ssRemark = "💎 POMP NET MOHAMMAD | " + proxy.flagEmoji + " | " + user.username + echSuffix;
 								const methodPass = btoa("aes-256-gcm:" + (user.uuid || ''));
 								let pluginOpts = "v2ray-plugin;mode=websocket;mux=0;host=" + host + ";path=" + decodeURIComponent(proxy.currentDynPath) + (isTlsPort ? ";tls" : "");
 								let pluginStr = encodeURIComponent(pluginOpts);
@@ -8828,7 +8828,7 @@ ${COMMON_TOAST_HTML}
 			</div>
 			<div>
 				<label class="block text-xs font-bold text-gray-700 dark:text-zinc-300 mb-1.5">نام پروکسی</label>
-				<input type="text" id="tg-input-name" placeholder="مثال: Zeus-Telegram-Proxy" class="w-full px-3 py-2 bg-gray-50 dark:bg-amoled-input border border-gray-300 dark:border-amoled-border rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:border-sky-500 transition-colors" dir="ltr">
+				<input type="text" id="tg-input-name" placeholder="مثال: POMP-NET-MOHAMMAD-TELEGRAM" class="w-full px-3 py-2 bg-gray-50 dark:bg-amoled-input border border-gray-300 dark:border-amoled-border rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:border-sky-500 transition-colors" dir="ltr">
 			</div>
 			<div>
 				<div class="flex items-center justify-between mb-1.5">

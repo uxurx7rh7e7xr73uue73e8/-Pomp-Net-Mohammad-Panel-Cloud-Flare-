@@ -47,8 +47,8 @@ jobs:
       - name: Validate Cloudflare deploy credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
-          WORKER_NAME: ${{ inputs.worker_name }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
+          WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
         run: |
           set -euo pipefail
           test -n "$CF_API_TOKEN" || {
@@ -67,8 +67,8 @@ jobs:
       - name: Validate workers.dev hostname
         id: host
         env:
-          WORKER_NAME: ${{ inputs.worker_name }}
-          CF_SUBDOMAIN: ${{ inputs.workers_dev_subdomain }}
+          WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
+          CF_SUBDOMAIN: ${{ inputs.workers_dev_subdomain || 'g7781222' }}
         run: |
           set -euo pipefail
           [[ "$CF_SUBDOMAIN" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || {
@@ -83,10 +83,10 @@ jobs:
         id: kv
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
           CF_KV_ID: ""
           CF_STATE_FILE: .cloudflare/kv-namespace.json
-          WORKER_NAME: ${{ inputs.worker_name }}
+          WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
         run: |
           set -euo pipefail
           # The default install keeps the legacy namespace ID saved by this repository.
@@ -153,7 +153,7 @@ jobs:
         run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
 
       - name: Validate, test and build (Full mode)
-        if: inputs.deploy_mode == 'full'
+        if: github.event_name == 'push' || inputs.deploy_mode == 'full'
         run: |
           set -euo pipefail
           npm run check
@@ -161,7 +161,7 @@ jobs:
           npm run build
 
       - name: Download prebuilt Worker for this exact commit (Fast mode)
-        if: inputs.deploy_mode == 'fast'
+        if: github.event_name != 'push' && inputs.deploy_mode == 'fast'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -187,10 +187,10 @@ jobs:
         id: identity
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
           CF_SUBDOMAIN: ${{ steps.host.outputs.subdomain }}
-          WORKER_NAME: ${{ inputs.worker_name }}
+          WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
         run: |
           set -euo pipefail
           IDENTITY_URL="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/storage/kv/namespaces/$CF_KV_ID/values/pomp-panel-identity-v1"
@@ -247,9 +247,9 @@ jobs:
 
       - name: Create account-specific Wrangler config
         env:
-          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
-          WORKER_NAME: ${{ inputs.worker_name }}
+          WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -316,9 +316,9 @@ jobs:
 
       - name: Save this install's KV ID in the deployer's GitHub repository
         env:
-          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
-          WORKER_NAME: ${{ inputs.worker_name }}
+          WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail

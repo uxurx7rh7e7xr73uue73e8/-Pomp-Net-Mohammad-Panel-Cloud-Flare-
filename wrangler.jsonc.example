@@ -9,6 +9,9 @@
     "kv_namespaces": [
         { "binding": "kv", "id": "YOUR_KV_NAMESPACE_ID" }
     ],
+    "d1_databases": [
+        { "binding": "DB", "database_name": "pomp-net-mohammad-zeus", "database_id": "YOUR_ZEUS_D1_DATABASE_ID" }
+    ],
     // Workers Route روی zone — الگوی اثبات‌شده‌ی این اکانت (route + رکورد AAAA 100::).
     // ⚠️ دقت: Custom Domain (custom_domain: true) روی این اکانت تست شد و سالم بودن
     // آمد اما در edge رفتار ناپایدار داشت (پاسخ‌های 1101/522 متناوب بدون invocation)؛

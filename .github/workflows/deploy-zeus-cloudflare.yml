@@ -1,0 +1,100 @@
+name: Deploy ZEUS Worker for POMP NET MOHAMMAD
+
+on:
+  push:
+    branches:
+      - pompnet/zeus-authorized-branding-2026-12-12
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pomp-net-mohammad-zeus-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-zeus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout authorized ZEUS source
+        uses: actions/checkout@v4
+
+      - name: Verify deployment credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'a3442cd2693abe9282287ccdd8072fef' }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          [[ "$CF_ACCOUNT_ID" =~ ^[A-Fa-f0-9]{32}$ ]] || { echo "::error::CLOUDFLARE_ACCOUNT_ID must be 32 hex characters"; exit 1; }
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
+
+      - name: Find or create ZEUS D1 database
+        id: d1
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'a3442cd2693abe9282287ccdd8072fef' }}
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database"
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $CF_API_TOKEN" "$API")
+          DB_ID=$(printf '%s' "$RESPONSE" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              if(!x.success) process.exit(2);
+              const db=(x.result||[]).find(v=>v.name==="pomp-net-mohammad-zeus");
+              if(db?.uuid) process.stdout.write(db.uuid);
+            });')
+          if [ -z "$DB_ID" ]; then
+            CREATED=$(curl --fail-with-body --silent --show-error -X POST "$API" \
+              -H "Authorization: Bearer $CF_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data '{"name":"pomp-net-mohammad-zeus"}')
+            DB_ID=$(printf '%s' "$CREATED" | node -e '
+              let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+                const x=JSON.parse(s);
+                if(!x.success || !x.result?.uuid) process.exit(2);
+                process.stdout.write(x.result.uuid);
+              });')
+            echo "Created ZEUS D1 database."
+          else
+            echo "Reusing existing ZEUS D1 database."
+          fi
+          test -n "$DB_ID"
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Generate isolated ZEUS Worker config
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'a3442cd2693abe9282287ccdd8072fef' }}
+          ZEUS_D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          let config = fs.readFileSync('wrangler.zeus.jsonc.example', 'utf8');
+          config = config.replace('"YOUR_CLOUDFLARE_ACCOUNT_ID"', JSON.stringify(process.env.CF_ACCOUNT_ID));
+          config = config.replace('"YOUR_ZEUS_D1_DATABASE_ID"', JSON.stringify(process.env.ZEUS_D1_DATABASE_ID));
+          if (config.includes('YOUR_')) throw new Error('Unresolved ZEUS Worker configuration placeholder.');
+          fs.writeFileSync('wrangler.zeus.jsonc', config);
+          NODE
+
+      - name: Verify Cloudflare authentication
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler whoami
+
+      - name: Deploy ZEUS Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy --config wrangler.zeus.jsonc

@@ -245,10 +245,46 @@ jobs:
           PANEL_EMBED_JSON="$(cat .panel-embed.json)" node deploy/inject-embed.mjs
           rm -f .panel-embed.json
 
+      - name: Find or create the dedicated ZEUS D1 database
+        id: zeus_d1
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database"
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $CF_API_TOKEN" "$API")
+          DB_ID=$(printf '%s' "$RESPONSE" | node -e '
+            let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const x=JSON.parse(s);
+              if(!x.success) process.exit(2);
+              const db=(x.result||[]).find(v=>v.name==="pomp-net-mohammad-zeus");
+              if(db?.uuid) process.stdout.write(db.uuid);
+            });')
+          if [ -z "$DB_ID" ]; then
+            CREATED=$(curl --fail-with-body --silent --show-error -X POST "$API" \
+              -H "Authorization: Bearer $CF_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data '{"name":"pomp-net-mohammad-zeus"}')
+            DB_ID=$(printf '%s' "$CREATED" | node -e '
+              let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+                const x=JSON.parse(s);
+                if(!x.success || !x.result?.uuid) process.exit(2);
+                process.stdout.write(x.result.uuid);
+              });')
+            echo "Created dedicated ZEUS D1 database."
+          else
+            echo "Reusing dedicated ZEUS D1 database."
+          fi
+          test -n "$DB_ID"
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+
       - name: Create account-specific Wrangler config
         env:
           CF_ACCOUNT_ID: ${{ inputs.cloudflare_account_id || 'a3442cd2693abe9282287ccdd8072fef' }}
           CF_KV_ID: ${{ steps.kv.outputs.id }}
+          ZEUS_D1_DATABASE_ID: ${{ steps.zeus_d1.outputs.database_id }}
           WORKER_NAME: ${{ inputs.worker_name || 'pomp-net-mohammad' }}
         run: |
           node --input-type=module <<'NODE'
@@ -257,9 +293,10 @@ jobs:
           config = config.replace('"name": "pomp-net-mohammad"', `"name": ${JSON.stringify(process.env.WORKER_NAME)}`);
           config = config.replaceAll('"YOUR_ACCOUNT_ID"', JSON.stringify(process.env.CF_ACCOUNT_ID));
           config = config.replaceAll('"YOUR_KV_NAMESPACE_ID"', JSON.stringify(process.env.CF_KV_ID));
+          config = config.replaceAll('"YOUR_ZEUS_D1_DATABASE_ID"', JSON.stringify(process.env.ZEUS_D1_DATABASE_ID));
           config = config.replace('"workers_dev": false', '"workers_dev": true');
           config = config.replace(/"routes"[\s\S]*?\],?\s*/m, '');
-          if (config.includes('YOUR_ACCOUNT_ID') || config.includes('YOUR_KV_NAMESPACE_ID') || config.includes('YOUR_DOMAIN') || config.includes('YOUR_ZONE')) {
+          if (config.includes('YOUR_ACCOUNT_ID') || config.includes('YOUR_KV_NAMESPACE_ID') || config.includes('YOUR_ZEUS_D1_DATABASE_ID') || config.includes('YOUR_DOMAIN') || config.includes('YOUR_ZONE')) {
             throw new Error('Unresolved Cloudflare placeholders remain in Wrangler config');
           }
           fs.writeFileSync('wrangler.jsonc', config);

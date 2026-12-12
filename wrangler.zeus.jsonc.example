@@ -1,0 +1,20 @@
+{
+  "name": "pomp-net-mohammad-zeus",
+  "main": "vendor/zeus/Source.js",
+  "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+  "compatibility_date": "2026-10-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pomp-net-mohammad-zeus",
+      "database_id": "YOUR_ZEUS_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "MAX_STREAMS": "64",
+    "DIAGNOSTICS": "0"
+  }
+}

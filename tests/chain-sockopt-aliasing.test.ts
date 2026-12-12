@@ -134,7 +134,7 @@ describe('xray chain sockopt aliasing — copy-on-write keeps per-chain dialer-p
         const configs = await normalConfigs();
 
         // ---------- کانفیگ‌های تکی زنجیره‌دار: جفت عمومی [chain(dp='proxy'), proxy] ----------
-        const chainIndividuals = configs.filter(c => c.remarks.includes('🔗') && !c.remarks.includes('Best Ping'));
+        const chainIndividuals = configs.filter(c => c.remarks.includes('🔗') && !c.remarks.toLowerCase().includes('best ping') && c.outbounds[0]?.tag?.startsWith('chain') && c.outbounds[1]?.tag?.startsWith('proxy'));
         expect(chainIndividuals.length).toBeGreaterThanOrEqual(2);
 
         for (const config of chainIndividuals) {

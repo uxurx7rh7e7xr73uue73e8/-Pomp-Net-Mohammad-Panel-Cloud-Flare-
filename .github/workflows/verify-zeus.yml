@@ -1,0 +1,42 @@
+name: Verify ZEUS Worker bundle
+
+on:
+  pull_request:
+    paths:
+      - "vendor/zeus/**"
+      - "wrangler.zeus.jsonc.example"
+      - ".github/workflows/verify-zeus.yml"
+  push:
+    branches:
+      - pompnet/zeus-authorized-branding-2026-12-12
+    paths:
+      - "vendor/zeus/**"
+      - "wrangler.zeus.jsonc.example"
+      - ".github/workflows/verify-zeus.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-zeus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
+      - name: Generate validation-only Wrangler config
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          let config = fs.readFileSync('wrangler.zeus.jsonc.example', 'utf8');
+          config = config.replace('"YOUR_CLOUDFLARE_ACCOUNT_ID"', '"00000000000000000000000000000000"');
+          config = config.replace('"YOUR_ZEUS_D1_DATABASE_ID"', '"00000000-0000-0000-0000-000000000000"');
+          fs.writeFileSync('wrangler.zeus.jsonc', config);
+          NODE
+      - name: Bundle ZEUS Worker without deploying
+        run: npx wrangler deploy --dry-run --config wrangler.zeus.jsonc

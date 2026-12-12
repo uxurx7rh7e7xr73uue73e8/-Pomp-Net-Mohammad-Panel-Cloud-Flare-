@@ -12,11 +12,33 @@ import { handleWebsocket } from '@handlers/websocket';
 import { recordEdgeSample } from '@settings/edge-telemetry';
 import { runScheduledAutomation } from '@api/automation';
 import { init, getGlobals } from '@settings';
+// @ts-ignore ZEUS is an authorized standalone ESM Worker module bundled by esbuild.
+import zeusWorker from '../vendor/zeus/Source.js';
 
 export default {
     async fetch(request: Request, env: Env, ctx: ExecutionContext) {
         try {
             init(request, env);
+
+            // ZEUS is mounted under /zeus so its routes cannot shadow the POMP NET panel.
+            // The path is stripped before dispatch so ZEUS receives its native root paths.
+            const incomingUrl = new URL(request.url);
+            if (incomingUrl.pathname === '/zeus' || incomingUrl.pathname.startsWith('/zeus/')) {
+                incomingUrl.pathname = incomingUrl.pathname.slice('/zeus'.length) || '/';
+                const zeusRequest = new Request(incomingUrl.toString(), request);
+                const zeusResponse = await zeusWorker.fetch(zeusRequest, env as any, ctx);
+                const contentType = zeusResponse.headers.get('content-type') || '';
+                if (contentType.includes('text/html')) {
+                    const html = await zeusResponse.text();
+                    const mountedHtml = html
+                        .replace(/(href|src|action)=(["'])\/(?!\/)/gi, '$1=$2/zeus/')
+                        .replace(/(["'])\/(api|sub|feed|yaml|manifest\.json|icon\.png|favicon\.ico|healthz)(\/|["'?])/g, '$1/zeus/$2$3');
+                    const headers = new Headers(zeusResponse.headers);
+                    headers.delete('content-length');
+                    return new Response(mountedHtml, { status: zeusResponse.status, statusText: zeusResponse.statusText, headers });
+                }
+                return zeusResponse;
+            }
             // v0.8.16 — توکن CF دیگر در fetch eager لود نمی‌شود (صفر KV-read روی
             // WS-handshake / decoy / sub / login). مسیرهایی که واقعاً به CF-API
             // نیاز دارند (panel API / telegram / usage / cron) خودشون loadApiToken
